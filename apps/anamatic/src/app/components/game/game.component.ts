@@ -53,9 +53,10 @@ export class GameComponent implements OnInit {
     protected readonly canSubmit = computed(() => Array.from(this.inputValue().trim()).length >= 2);
 
     async ngOnInit() {
-        const gameId = this.route.snapshot.paramMap.get('gameId') || this.gameSessionService.gameId;
+        const requestedGameId = this.route.snapshot.paramMap.get('gameId');
 
-        if (this.backendStatusService.isAwake() && this.authService.isLoggedIn()) {
+        if (this.authService.isLoggedIn() && (requestedGameId || this.backendStatusService.isAwake())) {
+            const gameId = requestedGameId || this.gameSessionService.gameId;
             if (!gameId) {
                 await this.gameService.newGame();
             } else {

@@ -53,6 +53,8 @@ export class LeaderboardEntryDto {
     @IsString()
     username: string;
 
+    isOwnGame: boolean;
+
     @IsArray()
     @ArrayMinSize(nChars)
     @ArrayMaxSize(nChars)

@@ -3,7 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { checkWordConsistsOfChars } from '@retter/util';
 import { Game, GameDocument } from './game.schema';
 import { Model, Types } from 'mongoose';
-import { RequestUser } from '../user/user.schema';
+import { RequestUser, UserDocument } from '../user/user.schema';
 import { GameIdDto } from '@retter/api-interfaces';
 
 @Injectable()
@@ -127,8 +127,13 @@ export class GameService {
      * Finds the global top 10 games across all users.
      * @returns A promise that resolves to an array of games with populated user information.
      */
-    async findGlobalLeaderboard(): Promise<GameDocument[]> {
-        return this.gameModel.find().populate('user').sort({ totalScore: -1 }).limit(10).exec();
+    async findGlobalLeaderboard() {
+        return this.gameModel
+            .find()
+            .populate<{ user: Pick<UserDocument, '_id' | 'name'> | null }>('user', 'name')
+            .sort({ totalScore: -1 })
+            .limit(10)
+            .exec();
     }
 
     /**

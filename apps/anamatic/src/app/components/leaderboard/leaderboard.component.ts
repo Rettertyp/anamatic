@@ -1,8 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { LeaderboardEntryDto } from '@retter/api-interfaces';
+import { catchError, map, of } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
 import { CharacterService } from '../../services/character.service';
@@ -10,25 +13,32 @@ import { GameSessionService } from '../../services/game-session.service';
 import { ScoreService } from '../../services/score.service';
 import { WordListService } from '../../services/word-list.service';
 
+type LeaderboardState =
+    { status: 'loading' } | { status: 'loaded'; entries: LeaderboardEntryDto[] } | { status: 'error' };
+
 @Component({
     selector: 'app-leaderboard',
-    imports: [CommonModule, MatButtonModule, MatIconModule],
+    imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink],
     templateUrl: './leaderboard.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./leaderboard.component.css'],
 })
 export class LeaderboardComponent {
-    leaderboard$ = this.apiService.getLeaderboard();
+    private readonly apiService = inject(ApiService);
+    private readonly authService = inject(AuthService);
+    private readonly characterService = inject(CharacterService);
+    private readonly gameSessionService = inject(GameSessionService);
+    private readonly scoreService = inject(ScoreService);
+    private readonly wordListService = inject(WordListService);
+    private readonly router = inject(Router);
 
-    constructor(
-        private apiService: ApiService,
-        private authService: AuthService,
-        private characterService: CharacterService,
-        private gameSessionService: GameSessionService,
-        private scoreService: ScoreService,
-        private wordListService: WordListService,
-        private router: Router
-    ) {}
+    protected readonly leaderboard = toSignal<LeaderboardState, LeaderboardState>(
+        this.apiService.getLeaderboard().pipe(
+            map((entries): LeaderboardState => ({ status: 'loaded', entries })),
+            catchError(() => of<LeaderboardState>({ status: 'error' })),
+        ),
+        { initialValue: { status: 'loading' } },
+    );
 
     async challenge(characters: string[]): Promise<void> {
         if (!this.authService.isLoggedIn()) {
