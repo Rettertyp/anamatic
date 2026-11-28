@@ -140,6 +140,15 @@
                 "libs/api-interfaces/**/*",
                 "libs/util/**/*"
             ]
+        },
+        {
+            "plugin": "@nx/webpack/plugin",
+            "options": {
+                "buildTargetName": "build",
+                "previewTargetName": "preview",
+                "serveStaticTargetName": "serve-static",
+                "serveTargetName": "serve"
+            }
         }
     ]
 }
