@@ -4,7 +4,7 @@ const ownGame = {
     _id: '507f1f77bcf86cd799439011',
     username: 'Alex',
     isOwnGame: true,
-    characters: ['H', 'A', 'U', 'S', 'E', 'R', 'N', 'T', 'O'],
+    characters: ['H', 'Ä', 'U', 'S', 'E', 'R', 'N', 'T', 'O'],
     totalScore: 24,
     wordsCount: 1,
 };
@@ -67,7 +67,7 @@ test('resumes an owned game with its saved board, words, and score', async ({ pa
     await page.route('**/api/status/', (route) => route.fulfill({ json: { awake: false } }));
     await page.route(leaderboardUrl, (route) => route.fulfill({ json: [ownGame, otherGame] }));
     await page.route(`**/api/game/${ownGame._id}`, (route) =>
-        route.fulfill({ json: { ...ownGame, words: [{ word: 'Haus', points: 24 }] } }),
+        route.fulfill({ json: { ...ownGame, words: [{ word: 'Häuser', points: 24 }] } }),
     );
     await page.goto('/leaderboard');
 
@@ -80,6 +80,14 @@ test('resumes an owned game with its saved board, words, and score', async ({ pa
 
     await expect(page).toHaveURL(new RegExp(`/game/${ownGame._id}$`));
     await expect(page.getByText('Deine Punktzahl: 24')).toBeVisible();
-    await expect(page.getByText('Haus | 24')).toBeVisible();
     await expect(page.locator('app-letters-display .box:not(.action)')).toHaveText(ownGame.characters);
+
+    const dwdsUrl = 'https://www.dwds.de/wb/H%C3%A4user';
+    const wordLink = page.getByRole('link', { name: 'Häuser | 24' });
+    await expect(wordLink).toHaveAttribute('href', dwdsUrl);
+    await page.context().route(dwdsUrl, (route) => route.fulfill({ body: 'DWDS definition' }));
+    const newTab = page.waitForEvent('popup');
+    await wordLink.click();
+    await expect(await newTab).toHaveURL(dwdsUrl);
+    await expect(page).toHaveURL(new RegExp(`/game/${ownGame._id}$`));
 });

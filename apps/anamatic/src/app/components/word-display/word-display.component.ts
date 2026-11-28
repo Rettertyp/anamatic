@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { PendingWord, WordListService } from '../../services/word-list.service';
+import { CorrectWord } from '../../util/freqWord.util';
 import { WordboxComponent } from '../wordbox/wordbox.component';
 
 const pendingDisplayDelay = 2000;
@@ -16,6 +17,7 @@ export class WordDisplayComponent {
     protected readonly visiblePendingWords = signal<PendingWord[]>([]);
     protected readonly correctWords = this.wordListService.correctWords;
     protected readonly wrongWords = this.wordListService.wrongWords;
+    protected readonly dictionaryLink = ({ word }: CorrectWord) => `https://www.dwds.de/wb/${encodeURIComponent(word)}`;
 
     constructor() {
         effect((onCleanup) => {
