@@ -15,6 +15,8 @@ interface Draft {
     tileIndexes: (number | undefined)[];
 }
 
+const letterPattern = /\p{L}/u;
+
 @Component({
     selector: 'app-game',
     imports: [LettersDisplayComponent, ScoreDisplayComponent, InputComponent, WordDisplayComponent],
@@ -74,7 +76,7 @@ export class GameComponent implements OnInit {
         if (this.usedTiles().has(index) || letter === undefined) return;
 
         const { value, tileIndexes } = this.draft();
-        this.draft.set({ value: value + letter, tileIndexes: [...tileIndexes, index] });
+        this.updateDraft({ value: value + letter, tileIndexes: [...tileIndexes, index] });
     }
 
     protected updateInput(value: string, caret: number): void {
@@ -113,7 +115,14 @@ export class GameComponent implements OnInit {
                 usedTiles.add(index);
             }
         });
-        this.draft.set({ value, tileIndexes });
+        this.updateDraft({ value, tileIndexes });
+    }
+
+    private updateDraft(next: Draft): void {
+        if (this.uppercase() && !letterPattern.test(this.draft().value) && letterPattern.test(next.value)) {
+            this.uppercase.set(false);
+        }
+        this.draft.set(next);
     }
 
     protected submitWord(): void {
