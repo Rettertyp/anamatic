@@ -16,13 +16,17 @@ test('shares the draft between mouse clicks and keyboard edits', async ({ page }
     const input = page.getByRole('textbox', { name: 'Eingabe' });
     const tiles = page.getByRole('button', { name: 'e', exact: true });
     const submit = page.getByRole('button', { name: 'Wort eingeben' });
-    await page.getByRole('button', { name: 'Umschalttaste' }).click();
+    const shift = page.getByRole('button', { name: 'Umschalttaste' });
     await expect(submit).toBeDisabled();
     await input.press('Enter');
     await expect(page.locator('.wordbox-word')).toHaveCount(0);
     await input.fill(' ');
     await input.press('Enter');
     await expect(input).toHaveValue(' ');
+    await expect(shift).toHaveAttribute('aria-pressed', 'true');
+    await input.press('Shift+E');
+    await expect(input).toHaveValue(' E');
+    await expect(shift).toHaveAttribute('aria-pressed', 'false');
     await input.clear();
 
     await tiles.nth(1).click();
@@ -58,7 +62,7 @@ test('shares the draft between mouse clicks and keyboard edits', async ({ page }
 test.describe('touch input', () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 640 } });
 
-    test('uses Shift to enter a capitalized word and keeps its state after submission', async ({ page }) => {
+    test('turns off Shift after the first letter and allows enabling it again mid-word', async ({ page }) => {
         await page.route('**/api/word/Er', (route) => route.fulfill({ json: { wordExists: true, points: 2 } }));
         await page.goto('/game');
 
@@ -69,16 +73,13 @@ test.describe('touch input', () => {
         const submit = page.getByRole('button', { name: 'Wort eingeben' });
         await expect(shift).toHaveAttribute('aria-pressed', 'true');
         await uppercaseTiles.nth(1).tap();
-        await expect(shift).toHaveAttribute('aria-pressed', 'true');
-        await expect(uppercaseTiles.nth(0)).toBeEnabled();
-        await expect(uppercaseTiles.nth(1)).toBeDisabled();
+        await expect(shift).toHaveAttribute('aria-pressed', 'false');
+        await expect(lowercaseTiles.nth(0)).toBeEnabled();
+        await expect(lowercaseTiles.nth(1)).toBeDisabled();
         await expect(input).toHaveValue('E');
         await expect(input).not.toBeFocused();
         await expect(submit).toBeDisabled();
 
-        await shift.tap();
-        await expect(shift).toHaveAttribute('aria-pressed', 'false');
-        await expect(lowercaseTiles.nth(1)).toBeDisabled();
         await page.getByRole('button', { name: 'r', exact: true }).tap();
         await expect(input).toHaveValue('Er');
         await submit.tap();
@@ -87,9 +88,11 @@ test.describe('touch input', () => {
         await expect(shift).toHaveAttribute('aria-pressed', 'false');
         await expect(page.locator('.wordbox-word')).toHaveText('Er | 2');
 
+        await lowercaseTiles.nth(0).tap();
         await shift.tap();
+        await page.getByRole('button', { name: 'R', exact: true }).tap();
+        await expect(input).toHaveValue('eR');
         await expect(shift).toHaveAttribute('aria-pressed', 'true');
-        await expect(uppercaseTiles.nth(1)).toBeEnabled();
         await shift.tap();
         await page.reload();
         await expect(shift).toHaveAttribute('aria-pressed', 'true');
