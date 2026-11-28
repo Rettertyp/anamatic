@@ -62,6 +62,31 @@ test('shares the draft between mouse clicks and keyboard edits', async ({ page }
 test.describe('touch input', () => {
     test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 640 } });
 
+    test('Backspace removes the last letter and frees its exact tile', async ({ page }) => {
+        await page.goto('/game');
+
+        const input = page.getByRole('textbox', { name: 'Eingabe' });
+        const backspace = page.getByRole('button', { name: 'Letztes Zeichen löschen' });
+        const submit = page.getByRole('button', { name: 'Wort eingeben' });
+        const lowercaseTiles = page.getByRole('button', { name: 'e', exact: true });
+        await expect(backspace).toBeDisabled();
+        await page.getByRole('button', { name: 'E', exact: true }).nth(1).tap();
+        await lowercaseTiles.nth(0).tap();
+        await expect(submit).toBeEnabled();
+
+        await backspace.tap();
+        await expect(input).toHaveValue('E');
+        await expect(input).not.toBeFocused();
+        await expect(lowercaseTiles.nth(0)).toBeEnabled();
+        await expect(lowercaseTiles.nth(1)).toBeDisabled();
+        await expect(submit).toBeDisabled();
+
+        await backspace.tap();
+        await expect(input).toHaveValue('');
+        await expect(lowercaseTiles.nth(1)).toBeEnabled();
+        await expect(backspace).toBeDisabled();
+    });
+
     test('turns off Shift after the first letter and allows enabling it again mid-word', async ({ page }) => {
         await page.route('**/api/word/Er', (route) => route.fulfill({ json: { wordExists: true, points: 2 } }));
         await page.goto('/game');

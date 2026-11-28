@@ -1,7 +1,8 @@
 <div class="wrapper">
   <app-letters-display [letters]="tileLetters()" [usedTiles]="usedTiles()" [canSubmit]="canSubmit()"
-    [uppercase]="uppercase()" (caseToggled)="toggleUppercase()" (letterSelected)="addLetter($event)"
-    (submitted)="submitWord()"></app-letters-display>
+    [canBackspace]="inputValue().length > 0" [uppercase]="uppercase()" (caseToggled)="toggleUppercase()"
+    (letterSelected)="addLetter($event)" (backspaced)="removeLastCharacter()" (submitted)="submitWord()">
+  </app-letters-display>
   <app-score-display></app-score-display>
   @if (!serverIsAwake()) {
   <div style="text-align: center;">
