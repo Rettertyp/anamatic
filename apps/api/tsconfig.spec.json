@@ -4,7 +4,7 @@
         "outDir": "../../dist/out-tsc",
         "module": "commonjs",
         "types": ["jest", "node"],
-        "rootDir": "."
+        "rootDir": "../.."
     },
     "include": ["jest.config.ts", "src/**/*.test.ts", "src/**/*.spec.ts", "src/**/*.d.ts"]
 }

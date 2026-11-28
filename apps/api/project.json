@@ -23,6 +23,13 @@
                     "buildTarget": "api:build:production"
                 }
             }
+        },
+        "test": {
+            "options": {
+                "env": {
+                    "NODE_OPTIONS": "--experimental-vm-modules"
+                }
+            }
         }
     }
 }
