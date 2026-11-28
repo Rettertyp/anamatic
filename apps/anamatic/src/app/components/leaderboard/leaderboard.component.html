@@ -4,50 +4,60 @@
         <p class="subtitle">Top 10 Spiele aller Spieler</p>
     </div>
 
-    @if (leaderboard$ | async; as leaderboard) {
-    @if (leaderboard === null) {
-    <div class="loading card">
-        <mat-icon class="loading-icon">hourglass_empty</mat-icon>
-        <p>Lade Bestenliste...</p>
-    </div>
-    } @else {
-    <div class="leaderboard-list">
-        @for (entry of leaderboard; track $index) {
-        <div class="leaderboard-entry card">
-            <div class="rank-badge">
-                <span class="rank">{{ $index + 1 }}</span>
+    @let state = leaderboard();
+    @switch (state.status) {
+        @case ('loading') {
+            <div class="loading card" role="status">
+                <mat-spinner diameter="36" aria-hidden="true"></mat-spinner>
+                <p>Lade Bestenliste...</p>
             </div>
-            <div class="entry-details">
-                <div class="username">{{ entry.username }}</div>
-                <div class="game-info">
-                    <span class="characters">{{ entry.characters.join(' ') }}</span>
-                    <span class="words-count">{{ entry.wordsCount }} Worte</span>
-                </div>
-            </div>
-            <div class="score-section">
-                <div class="score">{{ entry.totalScore }}</div>
-                <button mat-raised-button color="accent" class="challenge-button" (click)="challenge(entry.characters)">
-                    <mat-icon>emoji_events</mat-icon>
-                    Herausfordern
-                </button>
-            </div>
-        </div>
         }
-
-        @if (leaderboard.length === 0) {
-        <div class="no-games card">
-            <mat-icon class="empty-icon">sports_esports</mat-icon>
-            <p>Bisher wurden noch keine Spiele gespielt.</p>
-            <p class="subtitle">Sei der Erste und stelle einen neuen Rekord auf!</p>
-        </div>
+        @case ('loaded') {
+            <div class="leaderboard-list">
+                @for (entry of state.entries; track entry._id) {
+                    <div class="leaderboard-entry card">
+                        <div class="rank-badge">
+                            <span class="rank">{{ $index + 1 }}</span>
+                        </div>
+                        <div class="entry-details">
+                            <div class="username">{{ entry.username }}</div>
+                            <div class="game-info">
+                                <span class="characters">{{ entry.characters.join(' ') }}</span>
+                                <span class="words-count">{{ entry.wordsCount }} Worte</span>
+                            </div>
+                        </div>
+                        <div class="score-section">
+                            <div class="score">{{ entry.totalScore }}</div>
+                            @if (entry.isOwnGame) {
+                                <button mat-raised-button color="primary" class="entry-action"
+                                    [routerLink]="['/game', entry._id]">
+                                    <mat-icon>play_arrow</mat-icon>
+                                    Weiterspielen
+                                </button>
+                            } @else {
+                                <button mat-raised-button color="accent" class="entry-action"
+                                    (click)="challenge(entry.characters)">
+                                    <mat-icon>emoji_events</mat-icon>
+                                    Herausfordern
+                                </button>
+                            }
+                        </div>
+                    </div>
+                } @empty {
+                    <div class="no-games card">
+                        <mat-icon class="empty-icon">sports_esports</mat-icon>
+                        <p>Bisher wurden noch keine Spiele gespielt.</p>
+                        <p class="subtitle">Sei der Erste und stelle einen neuen Rekord auf!</p>
+                    </div>
+                }
+            </div>
         }
-    </div>
-    }
-    } @else {
-    <div class="error card">
-        <mat-icon class="error-icon">error_outline</mat-icon>
-        <p>Fehler beim Laden der Bestenliste.</p>
-    </div>
+        @case ('error') {
+            <div class="error card" role="alert">
+                <mat-icon class="error-icon">error_outline</mat-icon>
+                <p>Fehler beim Laden der Bestenliste.</p>
+            </div>
+        }
     }
 
     <button class="back-button" mat-raised-button (click)="goBack()">

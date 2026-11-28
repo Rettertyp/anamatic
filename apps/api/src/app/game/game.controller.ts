@@ -56,18 +56,16 @@ export class GameController {
 
     @UseGuards(JwtAuthGuard)
     @Get('leaderboard')
-    async getLeaderboard() {
+    async getLeaderboard(@User() user: RequestUser): Promise<LeaderboardEntryDto[]> {
         const games = await this.gameService.findGlobalLeaderboard();
-        return games.map(
-            (g) =>
-                ({
-                    _id: g._id.toString(),
-                    username: (g.user as any).name,
-                    characters: g.characters,
-                    totalScore: g.totalScore,
-                    wordsCount: g.words.length,
-                } as LeaderboardEntryDto)
-        );
+        return games.map((game) => ({
+            _id: game._id.toString(),
+            username: game.user?.name ?? 'Unbekannt',
+            isOwnGame: game.user?._id.equals(user._id) ?? false,
+            characters: game.characters,
+            totalScore: game.totalScore,
+            wordsCount: game.words.length,
+        }));
     }
 
     @UseGuards(JwtAuthGuard)

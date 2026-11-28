@@ -37,7 +37,6 @@ h1 {
     gap: 1rem;
 }
 
-.loading-icon,
 .error-icon,
 .empty-icon {
     font-size: 3rem;
@@ -170,7 +169,7 @@ h1 {
     line-height: 1;
 }
 
-.challenge-button {
+.entry-action {
     display: flex !important;
     align-items: center;
     justify-content: center;
@@ -181,7 +180,7 @@ h1 {
     font-size: 0.9375rem !important;
 }
 
-.challenge-button mat-icon {
+.entry-action mat-icon {
     font-size: 1.125rem;
     width: 1.125rem;
     height: 1.125rem;
@@ -261,7 +260,7 @@ h1 {
         font-size: 1.5rem;
     }
 
-    .challenge-button {
+    .entry-action {
         flex: 1;
     }
 }
