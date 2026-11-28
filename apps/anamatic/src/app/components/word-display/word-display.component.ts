@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WordListService } from '../../services/word-list.service';
 import { WordboxComponent } from '../wordbox/wordbox.component';
@@ -7,6 +7,7 @@ import { WordboxComponent } from '../wordbox/wordbox.component';
     selector: 'app-word-display',
     imports: [CommonModule, WordboxComponent],
     templateUrl: './word-display.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./word-display.component.css'],
 })
 export class WordDisplayComponent {

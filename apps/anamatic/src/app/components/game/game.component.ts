@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -18,6 +18,7 @@ import { BackendStatusService } from '../../services/backend-status.service';
     selector: 'app-game',
     imports: [CommonModule, LettersDisplayComponent, ScoreDisplayComponent, InputComponent, WordDisplayComponent],
     templateUrl: './game.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./game.component.css'],
 })
 export class GameComponent implements OnInit {

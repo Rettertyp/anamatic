@@ -3,7 +3,9 @@
     "compilerOptions": {
         "module": "commonjs",
         "outDir": "../../dist/out-tsc",
-        "types": ["node", "@playwright/test"]
+        "types": ["node", "@playwright/test"],
+        "ignoreDeprecations": "6.0",
+        "rootDir": "."
     },
     "include": ["**/*.ts"]
 }

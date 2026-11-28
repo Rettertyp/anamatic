@@ -1,4 +1,4 @@
-import { Component, OnInit, effect } from '@angular/core';
+import { Component, OnInit, effect, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
 import { BackendStatusService } from './services/backend-status.service';
@@ -9,6 +9,7 @@ import { GameService } from './services/game.service';
     selector: 'app-root',
     imports: [HeaderComponent, RouterOutlet],
     templateUrl: './app.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./app.component.css'],
 })
 export class AppComponent implements OnInit {

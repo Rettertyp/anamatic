@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +14,7 @@ import { WordListService } from '../../services/word-list.service';
     selector: 'app-leaderboard',
     imports: [CommonModule, MatButtonModule, MatIconModule],
     templateUrl: './leaderboard.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./leaderboard.component.css'],
 })
 export class LeaderboardComponent {

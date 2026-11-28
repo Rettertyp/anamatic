@@ -78,7 +78,6 @@ export type GameDocument = HydratedDocument<Game>;
 export const GameSchema = SchemaFactory.createForClass(Game);
 
 // Middleware to update lastPlayed timestamp on save
-GameSchema.pre('save', function (next) {
+GameSchema.pre('save', function () {
     this.lastPlayed = new Date();
-    next();
 });

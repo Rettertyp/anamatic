@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ScoreService } from '../../services/score.service';
 
@@ -6,6 +6,7 @@ import { ScoreService } from '../../services/score.service';
     selector: 'app-score-display',
     imports: [CommonModule],
     templateUrl: './score-display.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./score-display.component.css'],
 })
 export class ScoreDisplayComponent {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +11,7 @@ import { BackendStatusService } from '../../services/backend-status.service';
     selector: 'app-header',
     imports: [RouterModule, MatButtonModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
     templateUrl: './header.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./header.component.css'],
 })
 export class HeaderComponent {

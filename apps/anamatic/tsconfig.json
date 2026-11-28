@@ -9,7 +9,9 @@
         "downlevelIteration": true,
         "useDefineForClassFields": false,
         "moduleResolution": "bundler",
-        "module": "preserve"
+        "module": "preserve",
+        "ignoreDeprecations": "6.0",
+        "rootDir": "../.."
     },
     "angularCompilerOptions": {
         "enableI18nLegacyMessageIdFormat": false,

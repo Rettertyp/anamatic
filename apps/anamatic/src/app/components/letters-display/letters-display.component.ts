@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CharacterService } from '../../services/character.service';
 
@@ -6,6 +6,7 @@ import { CharacterService } from '../../services/character.service';
     selector: 'app-letters-display',
     imports: [CommonModule],
     templateUrl: './letters-display.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./letters-display.component.css'],
 })
 export class LettersDisplayComponent {
