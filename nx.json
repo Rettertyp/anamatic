@@ -119,6 +119,13 @@
                 "targetName": "e2e"
             },
             "include": ["apps/api-e2e/**/*"]
+        },
+        {
+            "plugin": "@nx/playwright/plugin",
+            "options": {
+                "targetName": "e2e",
+                "ciTargetName": "e2e-ci"
+            }
         }
     ]
 }
