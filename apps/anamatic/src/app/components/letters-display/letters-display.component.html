@@ -1,11 +1,15 @@
 <div class="container">
   <p>Finde Wörter, die aus den folgenden Buchstaben zusammengesetzt werden:</p>
   <div class="tiles">
+    <button type="button" class="box action shift" aria-label="Umschalttaste" [attr.aria-pressed]="uppercase()"
+      (mousedown)="$event.preventDefault()" (click)="caseToggled.emit()">
+      <span aria-hidden="true">⇧</span>
+    </button>
     @for (letter of letters(); track $index) {
     <button type="button" class="box" [disabled]="usedTiles().has($index)" (mousedown)="$event.preventDefault()"
       (click)="letterSelected.emit($index)">{{ letter }}</button>
     }
-    <button type="button" class="box submit" aria-label="Wort eingeben" [disabled]="!canSubmit()"
+    <button type="button" class="box action" aria-label="Wort eingeben" [disabled]="!canSubmit()"
       (mousedown)="$event.preventDefault()" (click)="submitted.emit()">
       <span aria-hidden="true">↵</span>
     </button>

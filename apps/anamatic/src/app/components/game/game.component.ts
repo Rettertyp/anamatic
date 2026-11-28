@@ -31,7 +31,15 @@ export class GameComponent implements OnInit {
     private readonly backendStatusService = inject(BackendStatusService);
 
     protected readonly serverIsAwake = this.backendStatusService.isAwake;
-    protected readonly letters = this.characterService.characterList;
+    private readonly letters = this.characterService.characterList;
+    protected readonly uppercase = linkedSignal({
+        source: this.letters,
+        computation: () => true,
+    });
+    protected readonly tileLetters = computed(() => {
+        const uppercase = this.uppercase();
+        return this.letters().map((letter) => (uppercase ? letter.toUpperCase() : letter.toLowerCase()));
+    });
     private readonly draft = linkedSignal<string[], Draft>({
         source: this.letters,
         computation: () => ({ value: '', tileIndexes: [] }),
@@ -57,12 +65,16 @@ export class GameComponent implements OnInit {
         }
     }
 
+    protected toggleUppercase(): void {
+        this.uppercase.update((uppercase) => !uppercase);
+    }
+
     protected addLetter(index: number): void {
-        const letter = this.letters()[index];
+        const letter = this.tileLetters()[index];
         if (this.usedTiles().has(index) || letter === undefined) return;
 
         const { value, tileIndexes } = this.draft();
-        this.draft.set({ value: value + letter.toLowerCase(), tileIndexes: [...tileIndexes, index] });
+        this.draft.set({ value: value + letter, tileIndexes: [...tileIndexes, index] });
     }
 
     protected updateInput(value: string, caret: number): void {

@@ -27,9 +27,13 @@
     touch-action: manipulation;
 }
 
-.submit {
+.action {
     background-color: var(--primary-dark);
     font-size: 1.5rem;
+}
+
+.shift[aria-pressed='false'] {
+    background-color: var(--text-primary);
 }
 
 .box:disabled {
