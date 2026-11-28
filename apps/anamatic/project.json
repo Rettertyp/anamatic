@@ -8,6 +8,8 @@
     "targets": {
         "build": {
             "executor": "@angular-devkit/build-angular:browser",
+            "defaultConfiguration": "production",
+            "outputs": ["{options.outputPath}"],
             "options": {
                 "outputPath": "dist/apps/anamatic",
                 "index": "apps/anamatic/src/index.html",
@@ -56,12 +58,15 @@
                     "sourceMap": true,
                     "namedChunks": true
                 }
-            },
-            "defaultConfiguration": "production",
-            "outputs": ["{options.outputPath}"]
+            }
         },
         "serve": {
             "executor": "@angular-devkit/build-angular:dev-server",
+            "defaultConfiguration": "development",
+            "continuous": true,
+            "options": {
+                "proxyConfig": "apps/anamatic/proxy.conf.json"
+            },
             "configurations": {
                 "production": {
                     "buildTarget": "anamatic:build:production"
@@ -70,11 +75,9 @@
                     "buildTarget": "anamatic:build:development"
                 }
             },
-            "defaultConfiguration": "development",
-            "options": {
-                "proxyConfig": "apps/anamatic/proxy.conf.json"
-            },
-            "continuous": true
+            "readyWhen": {
+                "signal": true
+            }
         },
         "extract-i18n": {
             "executor": "@angular-devkit/build-angular:extract-i18n",
