@@ -5,3 +5,34 @@
   align-items: top;
   justify-content: center;
 }
+
+.pending {
+  width: 100%;
+}
+
+.pending-enter {
+  animation: pending-fade 250ms ease-out;
+}
+
+.pending-leave {
+  animation: pending-fade 250ms ease-in reverse;
+}
+
+@keyframes pending-fade {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending-enter,
+  .pending-leave {
+    animation: none;
+  }
+}

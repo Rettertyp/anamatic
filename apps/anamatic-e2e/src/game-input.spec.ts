@@ -1,0 +1,122 @@
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+    // Roll the first face of each die so the board always has multiple E tiles.
+    await page.addInitScript(() => {
+        Math.random = () => 0;
+    });
+    await page.route('**/api/auth/refresh', (route) => route.fulfill({ status: 401 }));
+    await page.route('**/api/status/', (route) => route.fulfill({ json: { awake: true } }));
+});
+
+test('shares the draft between mouse clicks and keyboard edits', async ({ page }) => {
+    await page.route('**/api/word/ee', (route) => route.fulfill({ json: { wordExists: true, points: 2 } }));
+    await page.goto('/game');
+
+    const input = page.getByRole('textbox', { name: 'Eingabe' });
+    const tiles = page.getByRole('button', { name: 'E', exact: true });
+    const submit = page.getByRole('button', { name: 'Wort eingeben' });
+    await expect(submit).toBeDisabled();
+    await input.press('Enter');
+    await expect(page.locator('.wordbox-word')).toHaveCount(0);
+    await input.fill(' ');
+    await input.press('Enter');
+    await expect(input).toHaveValue(' ');
+    await input.clear();
+
+    await tiles.nth(1).click();
+    await expect(input).toHaveValue('e');
+    await expect(tiles.nth(0)).toBeEnabled();
+    await expect(tiles.nth(1)).toBeDisabled();
+    await expect(submit).toBeDisabled();
+    await input.press('Enter');
+    await expect(input).toHaveValue('e');
+
+    await input.press('e');
+    await expect(tiles.nth(0)).toBeDisabled();
+    await expect(tiles.nth(1)).toBeDisabled();
+    await input.press('Backspace');
+    await expect(tiles.nth(0)).toBeEnabled();
+    await expect(tiles.nth(1)).toBeDisabled();
+
+    await input.press('e');
+    await input.press('Home');
+    await input.press('Delete');
+    await expect(tiles.nth(0)).toBeDisabled();
+    await expect(tiles.nth(1)).toBeEnabled();
+    await input.press('e');
+    await expect(submit).toBeEnabled();
+    await input.press('Enter');
+    await expect(input).toHaveValue('');
+    await expect(tiles.nth(1)).toBeEnabled();
+    await expect(submit).toBeDisabled();
+    await expect(page.locator('.wordbox-word')).toHaveText('ee | 2');
+    await expect(page.locator('app-word-display .pending')).toHaveCount(0);
+});
+
+test.describe('touch input', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 320, height: 640 } });
+
+    test('taps the intended duplicate and submits from the tile row', async ({ page }) => {
+        await page.route('**/api/word/er', (route) => route.fulfill({ json: { wordExists: false } }));
+        await page.goto('/game');
+
+        const input = page.getByRole('textbox', { name: 'Eingabe' });
+        const tiles = page.getByRole('button', { name: 'E', exact: true });
+        const submit = page.getByRole('button', { name: 'Wort eingeben' });
+        await tiles.nth(1).tap();
+        await expect(tiles.nth(0)).toBeEnabled();
+        await expect(tiles.nth(1)).toBeDisabled();
+        await expect(input).toHaveValue('e');
+        await expect(input).not.toBeFocused();
+        await expect(submit).toBeDisabled();
+
+        await page.getByRole('button', { name: 'R', exact: true }).tap();
+        await expect(input).toHaveValue('er');
+        await submit.tap();
+        await expect(input).toHaveValue('');
+        await expect(tiles.nth(1)).toBeEnabled();
+        await expect(page.locator('.wordbox-word')).toHaveText('er');
+    });
+});
+
+test('shows each pending word only after it has been waiting for two seconds', async ({ page }) => {
+    let resolveFirst!: () => void;
+    let resolveSecond!: () => void;
+    const firstResponse = new Promise<void>((resolve) => {
+        resolveFirst = resolve;
+    });
+    const secondResponse = new Promise<void>((resolve) => {
+        resolveSecond = resolve;
+    });
+    await page.route(/\/api\/word\/(er|re)$/, async (route) => {
+        await (route.request().url().endsWith('/er') ? firstResponse : secondResponse);
+        await route.fulfill({ json: { wordExists: false } });
+    });
+    await page.clock.install();
+    await page.goto('/game');
+
+    const input = page.getByRole('textbox', { name: 'Eingabe' });
+    const pending = page.locator('app-word-display .pending');
+    await input.fill('er');
+    const firstRequest = page.waitForRequest('**/api/word/er');
+    await input.press('Enter');
+    await firstRequest;
+    await page.clock.runFor(1200);
+
+    await input.fill('re');
+    const secondRequest = page.waitForRequest('**/api/word/re');
+    await input.press('Enter');
+    await secondRequest;
+    await expect(pending).toHaveCount(0);
+    await page.clock.runFor(900);
+    await expect(pending).toHaveText('er');
+
+    resolveFirst();
+    await expect(pending).toHaveCount(0);
+    await page.clock.runFor(1200);
+    await expect(pending).toHaveText('re');
+
+    resolveSecond();
+    await expect(pending).toHaveCount(0);
+});

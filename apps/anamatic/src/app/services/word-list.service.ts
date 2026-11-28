@@ -3,11 +3,15 @@ import { deleteWordFromArray } from '../util/deleteWordFromArray.util';
 import { CorrectWord } from '../util/freqWord.util';
 import { Word } from '../util/word.util';
 
+export class PendingWord extends Word {
+    readonly queuedAt = performance.now();
+}
+
 @Injectable({
     providedIn: 'root',
 })
 export class WordListService {
-    pendingWords = signal<Word[]>([]);
+    pendingWords = signal<PendingWord[]>([]);
     correctWords = signal<CorrectWord[]>([]);
     wrongWords = signal<Word[]>([]);
 
@@ -29,7 +33,9 @@ export class WordListService {
      * @param word the word to add to the pending list
      */
     addToPending(word: string): void {
-        this.pendingWords.update((words) => [...words, new Word(word)].sort((a, b) => a.word.localeCompare(b.word)));
+        this.pendingWords.update((words) =>
+            [...words, new PendingWord(word)].sort((a, b) => a.word.localeCompare(b.word)),
+        );
     }
 
     /**

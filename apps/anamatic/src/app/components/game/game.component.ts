@@ -1,12 +1,8 @@
-import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from '../../services/api.service';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CharacterService } from '../../services/character.service';
 import { GameSessionService } from '../../services/game-session.service';
-import { ScoreService } from '../../services/score.service';
-import { WordListService } from '../../services/word-list.service';
 import { LettersDisplayComponent } from '../letters-display/letters-display.component';
 import { ScoreDisplayComponent } from '../score-display/score-display.component';
 import { InputComponent } from '../input/input.component';
@@ -14,24 +10,37 @@ import { WordDisplayComponent } from '../word-display/word-display.component';
 import { GameService } from '../../services/game.service';
 import { BackendStatusService } from '../../services/backend-status.service';
 
+interface Draft {
+    value: string;
+    tileIndexes: (number | undefined)[];
+}
+
 @Component({
     selector: 'app-game',
-    imports: [CommonModule, LettersDisplayComponent, ScoreDisplayComponent, InputComponent, WordDisplayComponent],
+    imports: [LettersDisplayComponent, ScoreDisplayComponent, InputComponent, WordDisplayComponent],
     templateUrl: './game.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./game.component.css'],
 })
 export class GameComponent implements OnInit {
-    serverIsAwake = this.backendStatusService.isAwake;
+    private readonly authService = inject(AuthService);
+    private readonly gameSessionService = inject(GameSessionService);
+    private readonly characterService = inject(CharacterService);
+    private readonly route = inject(ActivatedRoute);
+    private readonly gameService = inject(GameService);
+    private readonly backendStatusService = inject(BackendStatusService);
 
-    constructor(
-        private readonly authService: AuthService,
-        private readonly gameSessionService: GameSessionService,
-        private readonly characterService: CharacterService,
-        private readonly route: ActivatedRoute,
-        private readonly gameService: GameService,
-        private readonly backendStatusService: BackendStatusService
-    ) {}
+    protected readonly serverIsAwake = this.backendStatusService.isAwake;
+    protected readonly letters = this.characterService.characterList;
+    private readonly draft = linkedSignal<string[], Draft>({
+        source: this.letters,
+        computation: () => ({ value: '', tileIndexes: [] }),
+    });
+    protected readonly inputValue = computed(() => this.draft().value);
+    protected readonly usedTiles = computed(
+        () => new Set(this.draft().tileIndexes.filter((index) => index !== undefined)),
+    );
+    protected readonly canSubmit = computed(() => Array.from(this.inputValue().trim()).length >= 2);
 
     async ngOnInit() {
         const gameId = this.route.snapshot.paramMap.get('gameId') || this.gameSessionService.gameId;
@@ -46,5 +55,60 @@ export class GameComponent implements OnInit {
             this.gameSessionService.setGameId(null);
             this.characterService.generateNewCharacterList();
         }
+    }
+
+    protected addLetter(index: number): void {
+        const letter = this.letters()[index];
+        if (this.usedTiles().has(index) || letter === undefined) return;
+
+        const { value, tileIndexes } = this.draft();
+        this.draft.set({ value: value + letter.toLowerCase(), tileIndexes: [...tileIndexes, index] });
+    }
+
+    protected updateInput(value: string, caret: number): void {
+        const previous = this.draft();
+        const oldLetters = Array.from(previous.value);
+        const newLetters = Array.from(value);
+        const tileIndexes = newLetters.map<number | undefined>(() => undefined);
+
+        // Keep the tile identities of text on either side of the edit. The caret
+        // anchors the suffix when an edit happens among identical letters.
+        let suffix = 0;
+        const lettersAfterCaret = Array.from(value.slice(caret)).length;
+        while (
+            suffix < Math.min(lettersAfterCaret, oldLetters.length) &&
+            oldLetters[oldLetters.length - 1 - suffix] === newLetters[newLetters.length - 1 - suffix]
+        ) {
+            tileIndexes[newLetters.length - 1 - suffix] = previous.tileIndexes[oldLetters.length - 1 - suffix];
+            suffix++;
+        }
+        for (
+            let i = 0;
+            i < Math.min(oldLetters.length, newLetters.length) - suffix && oldLetters[i] === newLetters[i];
+            i++
+        ) {
+            tileIndexes[i] = previous.tileIndexes[i];
+        }
+
+        const usedTiles = new Set(tileIndexes);
+        const letters = this.letters();
+        newLetters.forEach((letter, i) => {
+            if (tileIndexes[i] !== undefined) return;
+
+            const index = letters.findIndex((tile, index) => tile === letter.toUpperCase() && !usedTiles.has(index));
+            if (index !== -1) {
+                tileIndexes[i] = index;
+                usedTiles.add(index);
+            }
+        });
+        this.draft.set({ value, tileIndexes });
+    }
+
+    protected submitWord(): void {
+        if (!this.canSubmit()) return;
+
+        const word = this.inputValue().trim();
+        this.draft.set({ value: '', tileIndexes: [] });
+        void this.gameService.processInput(word);
     }
 }

@@ -4,15 +4,51 @@
     align-items: center;
 }
 
+.tiles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
 .box {
-    display: inline-block;
+    display: grid;
+    place-items: center;
     width: 50px;
     height: 50px;
+    padding: 0;
+    border: 0;
     background-color: black;
     color: white;
     border-radius: 10px;
-    text-align: center;
-    line-height: 50px;
-    margin-right: 10px;
-    margin-bottom: 10px;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.submit {
+    background-color: var(--primary-dark);
+    font-size: 1.5rem;
+}
+
+.box:disabled {
+    background-color: var(--text-secondary);
+    cursor: default;
+}
+
+.box:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .tiles {
+        gap: 8px;
+    }
+
+    .box {
+        width: 44px;
+        height: 44px;
+    }
 }

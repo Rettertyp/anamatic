@@ -27,13 +27,18 @@ export class GameService {
      * @param input the word the user put in
      */
     async processInput(input: string): Promise<void> {
+        input = input.trim();
+        if (Array.from(input).length < 2) return;
         if (this.wordListService.alreadyExists(input)) return;
 
         this.wordListService.addToPending(input);
 
-        const wordData: wordAnswer = await this.wordCheckerService.checkWord(input);
-
-        this.wordListService.removeFromPending(input);
+        let wordData: wordAnswer;
+        try {
+            wordData = await this.wordCheckerService.checkWord(input);
+        } finally {
+            this.wordListService.removeFromPending(input);
+        }
 
         if (wordData.wordExists) {
             this.wordListService.addToCorrect(input, wordData.points!);

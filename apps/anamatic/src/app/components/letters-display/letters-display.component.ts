@@ -1,16 +1,15 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { CharacterService } from '../../services/character.service';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 @Component({
     selector: 'app-letters-display',
-    imports: [CommonModule],
     templateUrl: './letters-display.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./letters-display.component.css'],
 })
 export class LettersDisplayComponent {
-    letters = this.characterService.characterList;
-
-    constructor(private readonly characterService: CharacterService) {}
+    readonly letters = input.required<readonly string[]>();
+    readonly usedTiles = input.required<ReadonlySet<number>>();
+    readonly canSubmit = input.required<boolean>();
+    readonly letterSelected = output<number>();
+    readonly submitted = output<void>();
 }
