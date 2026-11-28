@@ -1,11 +1,13 @@
 <div class="wrapper">
-  <app-letters-display></app-letters-display>
+  <app-letters-display [letters]="letters()" [usedTiles]="usedTiles()" [canSubmit]="canSubmit()"
+    (letterSelected)="addLetter($event)" (submitted)="submitWord()"></app-letters-display>
   <app-score-display></app-score-display>
   @if (!serverIsAwake()) {
   <div style="text-align: center;">
     Der Wort-Checker Server startet noch, die Worte werden länger in der blauen Box bleiben.
   </div>
   }
-  <app-input></app-input>
+  <app-input [value]="inputValue()" (valueEdited)="updateInput($event.value, $event.caret)"
+    (submitted)="submitWord()"></app-input>
   <app-word-display></app-word-display>
 </div>

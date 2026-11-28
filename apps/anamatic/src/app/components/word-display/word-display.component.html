@@ -1,6 +1,9 @@
-<div style="width: 100%">
-  <app-wordbox color="0,0,255" [wordlist]="pendingWords()"></app-wordbox>
-</div>
+@let words = visiblePendingWords();
+@if (words.length) {
+  <div class="pending" animate.enter="pending-enter" animate.leave="pending-leave" role="status">
+    <app-wordbox color="0,0,255" [wordlist]="words"></app-wordbox>
+  </div>
+}
 <div class="wrapper">
   <div style="width: 60%">
     <app-wordbox color="0,200,0" [wordlist]="correctWords()"></app-wordbox>

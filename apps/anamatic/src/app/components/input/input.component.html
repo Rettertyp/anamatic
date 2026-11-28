@@ -1,7 +1,7 @@
-<form (submit)="$event.preventDefault()" class="form-wrapper">
+<form (ngSubmit)="submitted.emit()" class="form-wrapper">
   <mat-form-field appearance="fill">
     <mat-label>Eingabe</mat-label>
-    <input matInput [(ngModel)]="inputValue" autocapitalize="none" (keyup.enter)="onEnter()" name="input"
+    <input matInput [ngModel]="value()" (ngModelChange)="onEdit($event, wordInput)" autocapitalize="none" name="input"
       class="input-text" #wordInput />
   </mat-form-field>
 </form>

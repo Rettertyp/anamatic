@@ -1,33 +1,40 @@
-import { Component, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    input,
+    output,
+    viewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { GameService } from '../../services/game.service';
 
 @Component({
     selector: 'app-input',
     imports: [FormsModule, MatFormFieldModule, MatInputModule],
     templateUrl: './input.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./input.component.css'],
 })
-export class InputComponent implements AfterViewInit {
-    inputValue: string = '';
+export class InputComponent {
+    readonly value = input.required<string>();
+    readonly valueEdited = output<{ value: string; caret: number }>();
+    readonly submitted = output<void>();
+    private readonly wordInput = viewChild.required<ElementRef<HTMLInputElement>>('wordInput');
 
-    @ViewChild('wordInput') wordInput!: ElementRef<HTMLInputElement>;
-
-    constructor(private readonly gameService: GameService, private readonly cdr: ChangeDetectorRef) {}
-
-    ngAfterViewInit(): void {
-        // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
-        setTimeout(() => {
-            this.wordInput.nativeElement.focus();
-            this.cdr.detectChanges();
+    constructor() {
+        afterNextRender({
+            write: () => {
+                if (window.matchMedia('(pointer: fine)').matches) {
+                    this.wordInput().nativeElement.focus();
+                }
+            },
         });
     }
 
-    async onEnter(): Promise<void> {
-        void this.gameService.processInput(this.inputValue.trim());
-        this.inputValue = '';
+    protected onEdit(value: string, field: HTMLInputElement): void {
+        this.valueEdited.emit({ value, caret: field.selectionEnd ?? value.length });
     }
 }

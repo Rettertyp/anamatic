@@ -1,19 +1,48 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { WordListService } from '../../services/word-list.service';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { PendingWord, WordListService } from '../../services/word-list.service';
 import { WordboxComponent } from '../wordbox/wordbox.component';
+
+const pendingDisplayDelay = 2000;
 
 @Component({
     selector: 'app-word-display',
-    imports: [CommonModule, WordboxComponent],
+    imports: [WordboxComponent],
     templateUrl: './word-display.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrls: ['./word-display.component.css'],
 })
 export class WordDisplayComponent {
-    pendingWords = this.wordListService.pendingWords;
-    correctWords = this.wordListService.correctWords;
-    wrongWords = this.wordListService.wrongWords;
+    private readonly wordListService = inject(WordListService);
+    protected readonly visiblePendingWords = signal<PendingWord[]>([]);
+    protected readonly correctWords = this.wordListService.correctWords;
+    protected readonly wrongWords = this.wordListService.wrongWords;
 
-    constructor(private readonly wordListService: WordListService) {}
+    constructor() {
+        effect((onCleanup) => {
+            const pendingWords = this.wordListService.pendingWords();
+            let timeout: ReturnType<typeof setTimeout>;
+
+            const updateVisibleWords = () => {
+                const now = performance.now();
+                const visibleWords: PendingWord[] = [];
+                let nextDelay = Infinity;
+
+                for (const word of pendingWords) {
+                    const remaining = word.queuedAt + pendingDisplayDelay - now;
+                    if (remaining <= 0) {
+                        visibleWords.push(word);
+                    } else {
+                        nextDelay = Math.min(nextDelay, remaining);
+                    }
+                }
+                this.visiblePendingWords.set(visibleWords);
+                if (nextDelay < Infinity) {
+                    timeout = setTimeout(updateVisibleWords, Math.ceil(nextDelay));
+                }
+            };
+
+            updateVisibleWords();
+            onCleanup(() => clearTimeout(timeout));
+        });
+    }
 }

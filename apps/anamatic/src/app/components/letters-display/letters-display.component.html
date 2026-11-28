@@ -1,8 +1,13 @@
 <div class="container">
   <p>Finde Wörter, die aus den folgenden Buchstaben zusammengesetzt werden:</p>
-  <div>
+  <div class="tiles">
     @for (letter of letters(); track $index) {
-    <div class="box">{{ letter }}</div>
+    <button type="button" class="box" [disabled]="usedTiles().has($index)" (mousedown)="$event.preventDefault()"
+      (click)="letterSelected.emit($index)">{{ letter }}</button>
     }
+    <button type="button" class="box submit" aria-label="Wort eingeben" [disabled]="!canSubmit()"
+      (mousedown)="$event.preventDefault()" (click)="submitted.emit()">
+      <span aria-hidden="true">↵</span>
+    </button>
   </div>
 </div>
