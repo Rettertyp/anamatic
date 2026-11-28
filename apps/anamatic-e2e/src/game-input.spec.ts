@@ -111,7 +111,7 @@ test.describe('touch input', () => {
         await expect(input).toHaveValue('');
         await expect(lowercaseTiles.nth(1)).toBeEnabled();
         await expect(shift).toHaveAttribute('aria-pressed', 'false');
-        await expect(page.locator('.wordbox-word')).toHaveText('Er | 2');
+        await expect(page.getByRole('link', { name: 'Er | 2' })).toHaveAttribute('href', 'https://www.dwds.de/wb/Er');
 
         await lowercaseTiles.nth(0).tap();
         await shift.tap();
@@ -160,7 +160,10 @@ test('shows each pending word only after it has been waiting for two seconds', a
     await expect(pending).toHaveCount(0);
     await page.clock.runFor(1200);
     await expect(pending).toHaveText('re');
+    await expect(pending.getByRole('link')).toHaveCount(0);
 
     resolveSecond();
     await expect(pending).toHaveCount(0);
+    await expect(page.getByText('re', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 're', exact: true })).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Printable } from '../../util/printable.util';
 
@@ -13,6 +13,8 @@ export class WordboxComponent<T extends Printable> {
     @Input() color: string = '0, 128, 0';
 
     @Input() wordlist: T[] = [];
+
+    readonly wordLink = input<(word: T) => string>();
 
     getBorderColorStyle() {
         return { 'border-color': `rgb(${this.color})` };

@@ -1,8 +1,15 @@
 <div class="wrapper" [ngStyle]="getBorderColorStyle()">
   <div class="wordbox">
+    @let linkForWord = wordLink();
     @for (word of wordlist; track word) {
       <div animate.enter="word-enter" animate.leave="word-leave" class="wordbox-word" [ngStyle]="getBackgroundColorStyle()">
-        <span>{{ word.print() }}</span>
+        @if (linkForWord) {
+          <a class="wordbox-link" [href]="linkForWord(word)" target="_blank" rel="noopener">
+            <span>{{ word.print() }}</span>
+          </a>
+        } @else {
+          <span>{{ word.print() }}</span>
+        }
       </div>
     }
   </div>
