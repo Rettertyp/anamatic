@@ -5,12 +5,17 @@ import { lastValueFrom } from 'rxjs';
 import { wordAnswer, BatchWordCheckResponseDto } from '@retter/api-interfaces';
 import { RequestUser } from '../user/user.schema';
 import { GameService } from '../game/game.service';
+import { GameDocument } from '../game/game.schema';
+import { MIN_WORD_LENGTH } from '@retter/util';
 
 @Injectable()
 export class WordService {
     private readonly _log = new Logger(WordService.name);
 
-    constructor(private readonly httpService: HttpService, private readonly gameService: GameService) {}
+    constructor(
+        private readonly httpService: HttpService,
+        private readonly gameService: GameService
+    ) {}
 
     private readonly dwdsUrl = 'https://www.dwds.de/api';
 
@@ -34,7 +39,8 @@ export class WordService {
 
         // add the word to the game if gameId and user are provided
         if (gameId && user) {
-            await this.gameService.addWord(user, gameId, word, points);
+            const game = await this.gameService.addWord(user, gameId, word, points);
+            return { wordExists, points, gameProgress: await this.gameService.getProgress(game) };
         }
 
         return {
@@ -49,7 +55,7 @@ export class WordService {
      * @returns A promise that resolves to a boolean indicating whether the word exists or not.
      */
     private async checkWordExists(word: string): Promise<boolean> {
-        if (word.length < 2) return false;
+        if (word.length < MIN_WORD_LENGTH) return false;
 
         // check if the word exists
         const dwdsExistsData: dwdsWordbankAnswer[] = (
@@ -95,11 +101,19 @@ export class WordService {
     async checkWordsInBatch(words: string[], gameId: string, user: RequestUser): Promise<BatchWordCheckResponseDto> {
         const results: BatchWordCheckResponseDto = [];
 
+        let lastAccepted: { game: GameDocument; answer: wordAnswer } | undefined;
         for (const word of words) {
-            const answer = await this.checkWord(word, gameId, user);
+            const answer = await this.checkWord(word);
+            if (answer.wordExists && answer.points !== undefined) {
+                const game = await this.gameService.addWord(user, gameId, word, answer.points);
+                lastAccepted = { game, answer };
+            }
             results.push({ word, answer });
         }
 
+        if (lastAccepted) {
+            lastAccepted.answer.gameProgress = await this.gameService.getProgress(lastAccepted.game);
+        }
         return results;
     }
 }

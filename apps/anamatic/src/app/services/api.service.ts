@@ -5,7 +5,7 @@ import { environment } from '../environment/environment';
 import {
     GameDetailDto,
     NewGameDto,
-    GameIdDto,
+    CreatedGameDto,
     GameListItemDto,
     LeaderboardEntryDto,
     LoginResponseDto,
@@ -122,9 +122,9 @@ export class ApiService {
         );
     }
 
-    async createGame(characters: string[]): Promise<GameIdDto> {
+    async createGame(characters: string[]): Promise<CreatedGameDto> {
         return lastValueFrom(
-            this.http.post<GameIdDto>(`${this.baseUrl}/game`, { characters } as NewGameDto, {
+            this.http.post<CreatedGameDto>(`${this.baseUrl}/game`, { characters } as NewGameDto, {
                 headers: this.headers,
                 withCredentials: true,
             })

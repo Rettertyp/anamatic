@@ -8,6 +8,8 @@ import { ScoreDisplayComponent } from '../score-display/score-display.component'
 import { InputComponent } from '../input/input.component';
 import { WordDisplayComponent } from '../word-display/word-display.component';
 import { GameService } from '../../services/game.service';
+import { MIN_WORD_LENGTH } from '@retter/util';
+import { GameProgressComponent } from '../game-progress/game-progress.component';
 import { BackendStatusService } from '../../services/backend-status.service';
 
 interface Draft {
@@ -19,7 +21,13 @@ const letterPattern = /\p{L}/u;
 
 @Component({
     selector: 'app-game',
-    imports: [LettersDisplayComponent, ScoreDisplayComponent, InputComponent, WordDisplayComponent],
+    imports: [
+        LettersDisplayComponent,
+        ScoreDisplayComponent,
+        InputComponent,
+        WordDisplayComponent,
+        GameProgressComponent,
+    ],
     templateUrl: './game.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./game.component.css'],
@@ -32,6 +40,7 @@ export class GameComponent implements OnInit {
     private readonly gameService = inject(GameService);
     private readonly backendStatusService = inject(BackendStatusService);
 
+    protected readonly progress = this.gameSessionService.progress;
     protected readonly serverIsAwake = this.backendStatusService.isAwake;
     private readonly letters = this.characterService.characterList;
     protected readonly uppercase = linkedSignal({
@@ -48,9 +57,9 @@ export class GameComponent implements OnInit {
     });
     protected readonly inputValue = computed(() => this.draft().value);
     protected readonly usedTiles = computed(
-        () => new Set(this.draft().tileIndexes.filter((index) => index !== undefined)),
+        () => new Set(this.draft().tileIndexes.filter((index) => index !== undefined))
     );
-    protected readonly canSubmit = computed(() => Array.from(this.inputValue().trim()).length >= 2);
+    protected readonly canSubmit = computed(() => Array.from(this.inputValue().trim()).length >= MIN_WORD_LENGTH);
 
     async ngOnInit() {
         const requestedGameId = this.route.snapshot.paramMap.get('gameId');

@@ -1,5 +1,7 @@
 import { deleteFromArray } from './deleteFromArray.util';
 
+export const MIN_WORD_LENGTH = 2;
+
 /**
  * Checks whether the word is made up of legal characters only.
  * @param word The word to check.

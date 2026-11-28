@@ -4,6 +4,9 @@
     (letterSelected)="addLetter($event)" (backspaced)="removeLastCharacter()" (submitted)="submitWord()">
   </app-letters-display>
   <app-score-display></app-score-display>
+  @if (progress(); as counts) {
+  <app-game-progress [progress]="counts"></app-game-progress>
+  }
   @if (!serverIsAwake()) {
   <div style="text-align: center;">
     Der Wort-Checker Server startet noch, die Worte werden länger in der blauen Box bleiben.

@@ -4,7 +4,9 @@ import { checkWordConsistsOfChars } from '@retter/util';
 import { Game, GameDocument } from './game.schema';
 import { Model, Types } from 'mongoose';
 import { RequestUser, UserDocument } from '../user/user.schema';
-import { GameIdDto } from '@retter/api-interfaces';
+import { CreatedGameDto, GameProgressDto } from '@retter/api-interfaces';
+import { DictionaryService } from '../dictionary/dictionary.service';
+import { DICTIONARY_COLLATION } from '../dictionary/dictionary.schema';
 
 @Injectable()
 export class GameService {
@@ -13,7 +15,10 @@ export class GameService {
     private readonly N_LAST_SHOWN = 6;
     private readonly N_LAST_KEPT = 100;
 
-    constructor(@InjectModel(Game.name) private readonly gameModel: Model<Game>) {}
+    constructor(
+        @InjectModel(Game.name) private readonly gameModel: Model<Game>,
+        private readonly dictionary: DictionaryService
+    ) {}
 
     /**
      * Retrieves all games associated with a user.
@@ -48,15 +53,23 @@ export class GameService {
      * @param characters - The characters that the user has to use to make words.
      * @returns A promise that resolves to the created GameDocument object.
      */
-    async create(user: RequestUser, characters: string[]): Promise<GameIdDto> {
+    async create(user: RequestUser, characters: string[]): Promise<CreatedGameDto> {
+        const dictionaryVersion = await this.dictionary.getReadyVersion();
+        const possibleWordCount = await this.dictionary.countPossibleWords(characters, dictionaryVersion);
         try {
-            const game = new this.gameModel({ user: user._id, characters, words: [] });
+            const game = new this.gameModel({
+                user: user._id,
+                characters,
+                words: [],
+                possibleWordCount,
+                dictionaryVersion,
+            });
             await game.save();
 
             // Clean up old games after creating a new one
             await this.cleanupOldGames(user);
 
-            return { _id: game._id.toString() };
+            return { _id: game._id.toString(), possibleWordCount, knownWordsFoundCount: 0 };
         } catch (error) {
             throw new BadRequestException(`The game does not fit the schema!`);
         }
@@ -86,7 +99,7 @@ export class GameService {
      * @param wordDto - The word to add to the game.
      * @returns A promise that resolves to the updated GameDocument object.
      */
-    async addWord(user: RequestUser, gameId: string, word: string, points: number): Promise<void> {
+    async addWord(user: RequestUser, gameId: string, word: string, points: number): Promise<GameDocument> {
         const game = await this.findByIdOrThrow(user, gameId);
 
         // check if the word is already in the game
@@ -99,11 +112,32 @@ export class GameService {
             throw new BadRequestException(`Word ${word} cannot be made with the characters of the game.`);
         }
 
-        // add the word to the game
-        game.words.push({ word, points });
-        game.totalScore += points;
+        const updated = await this.gameModel
+            .findOneAndUpdate(
+                { _id: game._id, 'words.word': { $ne: word } },
+                {
+                    $push: { words: { word, points } },
+                    $inc: { totalScore: points },
+                    $set: { lastPlayed: new Date() },
+                },
+                { returnDocument: 'after', runValidators: true, collation: DICTIONARY_COLLATION }
+            )
+            .exec();
+        if (!updated) {
+            throw new BadRequestException(`Word ${word} could not be added to the game.`);
+        }
+        return updated;
+    }
 
-        await game.save();
+    async getProgress(game: GameDocument): Promise<GameProgressDto> {
+        const dictionaryVersion = game.dictionaryVersion ?? (await this.dictionary.getReadyVersion('oldest'));
+        return {
+            possibleWordCount: game.possibleWordCount,
+            knownWordsFoundCount: await this.dictionary.countKnownWords(
+                game.words.map(({ word }) => word),
+                dictionaryVersion
+            ),
+        };
     }
 
     /**

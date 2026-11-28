@@ -65,6 +65,12 @@ export class Game {
     @Prop({ type: Number, default: 0, min: 0 })
     totalScore: number;
 
+    @Prop({ type: Number, required: true, min: 0, validate: Number.isSafeInteger })
+    possibleWordCount: number;
+
+    @Prop({ type: String, required: true })
+    dictionaryVersion: string;
+
     /**
      * The timestamp when the game was last played.
      * Automatically updated when the game is saved.

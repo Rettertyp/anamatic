@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GameDetailDto, wordAnswer } from '@retter/api-interfaces';
+import { MIN_WORD_LENGTH } from '@retter/util';
 import { ScoreService } from './score.service';
 import { WordCheckerService } from './word-checker.service';
 import { WordListService } from './word-list.service';
@@ -28,17 +29,21 @@ export class GameService {
      */
     async processInput(input: string): Promise<void> {
         input = input.trim();
-        if (Array.from(input).length < 2) return;
+        if (Array.from(input).length < MIN_WORD_LENGTH) return;
         if (this.wordListService.alreadyExists(input)) return;
 
         this.wordListService.addToPending(input);
 
+        const gameId = this.gameSessionService.gameId;
         let wordData: wordAnswer;
         try {
             wordData = await this.wordCheckerService.checkWord(input);
         } finally {
-            this.wordListService.removeFromPending(input);
+            if (gameId === this.gameSessionService.gameId) this.wordListService.removeFromPending(input);
         }
+
+        if (gameId !== this.gameSessionService.gameId) return;
+        if (wordData.gameProgress) this.gameSessionService.updateProgress(gameId, wordData.gameProgress);
 
         if (wordData.wordExists) {
             this.wordListService.addToCorrect(input, wordData.points!);
@@ -52,6 +57,7 @@ export class GameService {
         const chars = this.characterService.generateNewCharacterList();
         const created = await this.apiService.createGame(chars);
         this.gameSessionService.setGameId(created._id);
+        this.gameSessionService.updateProgress(created._id, created);
         this.wordListService.resetAll();
         this.scoreService.reset();
         await this.router.navigate(['/game', created._id]);
@@ -61,6 +67,7 @@ export class GameService {
         const game: GameDetailDto = await this.apiService.getGame(gameId);
         this.characterService.setCharacterList(game.characters);
         this.gameSessionService.setGameId(game._id);
+        this.gameSessionService.updateProgress(game._id, game);
         this.wordListService.setCorrectWords(game.words);
         this.scoreService.setScore(game.totalScore);
         await this.router.navigate(['/game', game._id]);
@@ -96,6 +103,7 @@ export class GameService {
                 const newGame = await this.apiService.createGame(characters);
                 gameId = newGame._id;
                 this.gameSessionService.setGameId(gameId);
+                this.gameSessionService.updateProgress(gameId, newGame);
             }
             // add game ID to route without reloading
             this.router.navigate(['/game', gameId], { replaceUrl: true });
@@ -103,10 +111,14 @@ export class GameService {
             // Batch check all words and register them in the game
             const results = await this.apiService.batchCheckWords(allWords, gameId);
 
+            if (gameId !== this.gameSessionService.gameId) return;
+
             // Update word lists and score based on results
             this.wordListService.resetAll();
             this.scoreService.reset();
             for (const result of results) {
+                if (result.answer.gameProgress)
+                    this.gameSessionService.updateProgress(gameId, result.answer.gameProgress);
                 if (result.answer.wordExists && result.answer.points !== undefined) {
                     this.wordListService.addToCorrect(result.word, result.answer.points);
                     this.scoreService.addPoints(result.answer.points);
