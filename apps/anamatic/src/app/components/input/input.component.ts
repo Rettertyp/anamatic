@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,6 +8,7 @@ import { GameService } from '../../services/game.service';
     selector: 'app-input',
     imports: [FormsModule, MatFormFieldModule, MatInputModule],
     templateUrl: './input.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./input.component.css'],
 })
 export class InputComponent implements AfterViewInit {

@@ -6,10 +6,12 @@
         "noPropertyAccessFromIndexSignature": true,
         "noImplicitReturns": true,
         "noFallthroughCasesInSwitch": true,
-        "downlevelIteration": true,
         "useDefineForClassFields": false,
         "moduleResolution": "bundler",
-        "module": "preserve"
+        "module": "preserve",
+        "ignoreDeprecations": "6.0",
+        "rootDir": "../..",
+        "esModuleInterop": true
     },
     "angularCompilerOptions": {
         "enableI18nLegacyMessageIdFormat": false,

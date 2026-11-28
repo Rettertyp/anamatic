@@ -10,7 +10,7 @@
             "!{projectRoot}/jest.config.[jt]s",
             "!{projectRoot}/src/test-setup.[jt]s",
             "!{projectRoot}/test-setup.[jt]s",
-            "!{projectRoot}/.eslintrc.json",
+            "!{projectRoot}/eslint.config.mjs",
             "!{projectRoot}/eslint.config.js"
         ]
     },
@@ -20,30 +20,28 @@
             "inputs": ["production", "^production"],
             "cache": true
         },
-        "test": {
-            "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-            "cache": true
-        },
-        "lint": {
-            "inputs": [
-                "default",
-                "{workspaceRoot}/.eslintrc.json",
-                "{workspaceRoot}/.eslintignore",
-                "{workspaceRoot}/eslint.config.js"
-            ]
-        },
-        "@nx/jest:jest": {
-            "cache": true,
-            "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-            "options": {
-                "passWithNoTests": true
+        "test": [
+            {
+                "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
+                "cache": true
             },
-            "configurations": {
-                "ci": {
-                    "ci": true,
-                    "codeCoverage": true
+            {
+                "filter": {
+                    "plugin": "@nx/jest/plugin"
+                },
+                "configurations": {
+                    "ci": {
+                        "ci": true,
+                        "coverage": true
+                    }
+                },
+                "options": {
+                    "passWithNoTests": true
                 }
             }
+        ],
+        "lint": {
+            "inputs": ["default", "{workspaceRoot}/eslint.config.mjs", "{workspaceRoot}/eslint.config.js"]
         }
     },
     "useInferencePlugins": false,
@@ -66,12 +64,6 @@
         },
         "@schematics/angular:service": {
             "type": "service"
-        },
-        "@nx/angular:scam": {
-            "type": "component"
-        },
-        "@nx/angular:scam-directive": {
-            "type": "directive"
         },
         "@nx/angular:guard": {
             "typeSeparator": "."
@@ -103,5 +95,54 @@
         "@schematics/angular:resolver": {
             "typeSeparator": "."
         }
-    }
+    },
+    "affected": {
+        "legacy": true
+    },
+    "plugins": [
+        {
+            "plugin": "@nx/jest/plugin",
+            "options": {
+                "targetName": "test"
+            },
+            "include": ["apps/api/**/*", "libs/api-interfaces/**/*", "libs/util/**/*"]
+        },
+        {
+            "plugin": "@nx/jest/plugin",
+            "options": {
+                "targetName": "e2e"
+            },
+            "include": ["apps/api-e2e/**/*"]
+        },
+        {
+            "plugin": "@nx/playwright/plugin",
+            "options": {
+                "targetName": "e2e",
+                "ciTargetName": "e2e-ci"
+            }
+        },
+        {
+            "plugin": "@nx/eslint/plugin",
+            "options": {
+                "cwd": "workspaceRoot",
+                "targetName": "lint"
+            },
+            "include": [
+                "apps/anamatic-e2e/**/*",
+                "apps/api/**/*",
+                "apps/api-e2e/**/*",
+                "libs/api-interfaces/**/*",
+                "libs/util/**/*"
+            ]
+        },
+        {
+            "plugin": "@nx/webpack/plugin",
+            "options": {
+                "buildTargetName": "build",
+                "previewTargetName": "preview",
+                "serveStaticTargetName": "serve-static",
+                "serveTargetName": "serve"
+            }
+        }
+    ]
 }

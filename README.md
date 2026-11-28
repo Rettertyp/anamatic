@@ -15,7 +15,7 @@ You can play the game online at [https://rettertyp.github.io/play-anamatic/](htt
 
 In order to run the dev-environment, the following requirements should be installed:
 
-- [NodeJS](https://nodejs.org/en/download/)
+- [Node.js](https://nodejs.org/en/download/) 24.15 or later in the 24.x line, or 26+
 - [Yarn](https://yarnpkg.com/) (recommended via Corepack)
 - [ESLint](https://eslint.org/)
 - [prettier](https://prettier.io/)

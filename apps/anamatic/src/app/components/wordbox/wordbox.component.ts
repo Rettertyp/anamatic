@@ -1,5 +1,4 @@
-import { animate, style, transition, trigger } from '@angular/animations';
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Printable } from '../../util/printable.util';
 
@@ -7,16 +6,8 @@ import { Printable } from '../../util/printable.util';
     selector: 'app-wordbox',
     imports: [CommonModule],
     templateUrl: './wordbox.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrls: ['./wordbox.component.css'],
-    animations: [
-        trigger('fadeInAndScale', [
-            transition(':enter', [
-                style({ opacity: 0, transform: 'scale(0.5)' }),
-                animate('500ms ease-in-out', style({ opacity: 1, transform: 'scale(1)' })),
-            ]),
-            transition(':leave', [animate('500ms ease-in-out', style({ opacity: 0, transform: 'scale(0.5)' }))]),
-        ]),
-    ],
 })
 export class WordboxComponent<T extends Printable> {
     @Input() color: string = '0, 128, 0';

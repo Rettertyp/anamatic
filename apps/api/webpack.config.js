@@ -1,8 +1,16 @@
-const { composePlugins, withNx } = require('@nx/webpack');
+const { NxAppWebpackPlugin } = require('@nx/webpack/app-plugin');
 
-// Nx plugins for webpack.
-module.exports = composePlugins(withNx(), (config) => {
-    // Update the webpack config as needed here.
-    // e.g. `config.plugins.push(new MyPlugin())`
-    return config;
-});
+module.exports = {
+    mode: process.env.NX_TASK_TARGET_CONFIGURATION === 'development' ? 'development' : 'production',
+    plugins: [
+        new NxAppWebpackPlugin({
+            target: 'node',
+            compiler: 'tsc',
+            outputPath: '../../dist/apps/api',
+            outputHashing: 'none',
+            main: './src/main.ts',
+            tsConfig: './tsconfig.app.json',
+            assets: ['./src/assets'],
+        }),
+    ],
+};

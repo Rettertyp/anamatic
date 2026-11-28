@@ -7,12 +7,20 @@
     "generators": {},
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "@angular/build:application",
+            "defaultConfiguration": "production",
+            "outputs": [
+                "{options.outputPath.base}"
+            ],
             "options": {
-                "outputPath": "dist/apps/anamatic",
+                "outputPath": {
+                    "base": "dist/apps/anamatic",
+                    "browser": ""
+                },
                 "index": "apps/anamatic/src/index.html",
-                "main": "apps/anamatic/src/main.ts",
-                "polyfills": ["zone.js"],
+                "polyfills": [
+                    "zone.js"
+                ],
                 "tsConfig": "apps/anamatic/tsconfig.app.json",
                 "assets": [
                     "apps/anamatic/src/favicon.ico",
@@ -23,8 +31,12 @@
                         "output": "."
                     }
                 ],
-                "styles": ["@angular/material/prebuilt-themes/deeppurple-amber.css", "apps/anamatic/src/styles.css"],
-                "scripts": []
+                "styles": [
+                    "@angular/material/prebuilt-themes/deeppurple-amber.css",
+                    "apps/anamatic/src/styles.css"
+                ],
+                "scripts": [],
+                "browser": "apps/anamatic/src/main.ts"
             },
             "configurations": {
                 "production": {
@@ -49,19 +61,36 @@
                     ]
                 },
                 "development": {
-                    "buildOptimizer": false,
                     "optimization": false,
-                    "vendorChunk": true,
                     "extractLicenses": false,
                     "sourceMap": true,
                     "namedChunks": true
+                },
+                "testing": {
+                    "aot": false,
+                    "optimization": false,
+                    "extractLicenses": false,
+                    "assets": [
+                        "apps/anamatic/src/favicon.ico",
+                        "apps/anamatic/src/assets"
+                    ],
+                    "polyfills": [
+                        "zone.js",
+                        "zone.js/testing"
+                    ]
                 }
-            },
-            "defaultConfiguration": "production",
-            "outputs": ["{options.outputPath}"]
+            }
         },
         "serve": {
-            "executor": "@angular-devkit/build-angular:dev-server",
+            "executor": "@angular/build:dev-server",
+            "defaultConfiguration": "development",
+            "continuous": true,
+            "readyWhen": {
+                "signal": true
+            },
+            "options": {
+                "proxyConfig": "apps/anamatic/proxy.conf.json"
+            },
             "configurations": {
                 "production": {
                     "buildTarget": "anamatic:build:production"
@@ -69,27 +98,20 @@
                 "development": {
                     "buildTarget": "anamatic:build:development"
                 }
-            },
-            "defaultConfiguration": "development",
-            "options": {
-                "proxyConfig": "apps/anamatic/proxy.conf.json"
-            },
-            "continuous": true
+            }
         },
         "extract-i18n": {
-            "executor": "@angular-devkit/build-angular:extract-i18n",
+            "executor": "@angular/build:extract-i18n",
             "options": {
                 "buildTarget": "anamatic:build"
             }
         },
         "test": {
-            "executor": "@angular-devkit/build-angular:karma",
+            "executor": "@angular/build:unit-test",
             "options": {
-                "polyfills": ["zone.js", "zone.js/testing"],
                 "tsConfig": "apps/anamatic/tsconfig.spec.json",
-                "assets": ["apps/anamatic/src/favicon.ico", "apps/anamatic/src/assets"],
-                "styles": ["@angular/material/prebuilt-themes/deeppurple-amber.css", "apps/anamatic/src/styles.css"],
-                "scripts": []
+                "buildTarget": ":build:testing",
+                "runner": "vitest"
             }
         }
     }

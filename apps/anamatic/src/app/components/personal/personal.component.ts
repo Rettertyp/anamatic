@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,6 +18,7 @@ import { GameService } from '../../services/game.service';
     selector: 'app-personal',
     imports: [CommonModule, MatButtonModule, MatIconModule, RouterLink, GameListComponent],
     templateUrl: './personal.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './personal.component.css',
 })
 export class PersonalComponent implements OnInit {
