@@ -80,6 +80,16 @@ export class GameComponent implements OnInit {
         this.updateDraft({ value: value + letter, tileIndexes: [...tileIndexes, index] });
     }
 
+    protected removeLastCharacter(): void {
+        const { value, tileIndexes } = this.draft();
+        if (!value) return;
+
+        this.draft.set({
+            value: Array.from(value).slice(0, -1).join(''),
+            tileIndexes: tileIndexes.slice(0, -1),
+        });
+    }
+
     protected updateInput(value: string, caret: number): void {
         const previous = this.draft();
         const oldLetters = Array.from(previous.value);

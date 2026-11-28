@@ -9,9 +9,15 @@
     <button type="button" class="box" [disabled]="usedTiles().has($index)" (mousedown)="$event.preventDefault()"
       (click)="letterSelected.emit($index)">{{ letter }}</button>
     }
-    <button type="button" class="box action" aria-label="Wort eingeben" [disabled]="!canSubmit()"
-      (mousedown)="$event.preventDefault()" (click)="submitted.emit()">
-      <span aria-hidden="true">↵</span>
-    </button>
+    <div class="end-actions">
+      <button type="button" class="box action backspace" aria-label="Letztes Zeichen löschen" [disabled]="!canBackspace()"
+        (mousedown)="$event.preventDefault()" (click)="backspaced.emit()">
+        <span aria-hidden="true">⌫</span>
+      </button>
+      <button type="button" class="box action" aria-label="Wort eingeben" [disabled]="!canSubmit()"
+        (mousedown)="$event.preventDefault()" (click)="submitted.emit()">
+        <span aria-hidden="true">↵</span>
+      </button>
+    </div>
   </div>
 </div>
