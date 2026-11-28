@@ -126,6 +126,20 @@
                 "targetName": "e2e",
                 "ciTargetName": "e2e-ci"
             }
+        },
+        {
+            "plugin": "@nx/eslint/plugin",
+            "options": {
+                "cwd": "workspaceRoot",
+                "targetName": "lint"
+            },
+            "include": [
+                "apps/anamatic-e2e/**/*",
+                "apps/api/**/*",
+                "apps/api-e2e/**/*",
+                "libs/api-interfaces/**/*",
+                "libs/util/**/*"
+            ]
         }
     ]
 }

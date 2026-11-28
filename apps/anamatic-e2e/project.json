@@ -6,9 +6,6 @@
     "targets": {
         "e2e": {
             "outputs": ["{workspaceRoot}/playwright-report"]
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint"
         }
     }
 }
