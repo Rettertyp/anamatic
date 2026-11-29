@@ -33,7 +33,7 @@ export async function readDwdsHeadwords(xml: AsyncIterable<string>): Promise<str
 export async function importDwdsDictionary(
     xml: AsyncIterable<string>,
     words: Model<DictionaryWord>,
-    versions: Model<DictionaryVersion>
+    versions: Model<DictionaryVersion>,
 ): Promise<{ version: string; wordCount: number }> {
     const headwords = await readDwdsHeadwords(xml);
     // Fingerprint the playable list so equivalent imports share one snapshot.
@@ -43,6 +43,9 @@ export async function importDwdsDictionary(
 
     await words.createIndexes();
     for (let offset = 0; offset < headwords.length; offset += batchSize) {
+        console.log(
+            `Importing headwords ${offset + 1} to ${Math.min(offset + batchSize, headwords.length)} of ${headwords.length}...`,
+        );
         await words.bulkWrite(
             headwords.slice(offset, offset + batchSize).map((word) => ({
                 updateOne: {
@@ -55,7 +58,7 @@ export async function importDwdsDictionary(
                     collation: DICTIONARY_COLLATION,
                 },
             })),
-            { ordered: false }
+            { ordered: false },
         );
     }
 
