@@ -1,4 +1,7 @@
 <div class="wrapper">
+  @if (progress(); as counts) {
+  <app-game-progress [progress]="counts"></app-game-progress>
+  }
   <app-letters-display [letters]="tileLetters()" [usedTiles]="usedTiles()" [canSubmit]="canSubmit()"
     [canBackspace]="inputValue().length > 0" [uppercase]="uppercase()" (caseToggled)="toggleUppercase()"
     (letterSelected)="addLetter($event)" (backspaced)="removeLastCharacter()" (submitted)="submitWord()">

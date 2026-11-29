@@ -16,6 +16,16 @@ export class GameIdDto {
     _id: string;
 }
 
+export interface GameProgressDto {
+    possibleWordCount: number;
+    knownWordsFoundCount: number;
+}
+
+export class CreatedGameDto extends GameIdDto implements GameProgressDto {
+    possibleWordCount: number;
+    knownWordsFoundCount: number;
+}
+
 export class CorrectWordDto {
     @IsString()
     word: string;
@@ -41,7 +51,9 @@ export class GameListItemDto extends GameDto {
 }
 
 /** Full game state used to resume a game. */
-export class GameDetailDto extends GameDto {
+export class GameDetailDto extends GameDto implements GameProgressDto {
+    possibleWordCount: number;
+    knownWordsFoundCount: number;
     words: CorrectWordDto[];
 }
 

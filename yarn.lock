@@ -6998,6 +6998,7 @@ __metadata:
     prettier: "npm:^3.10.1"
     reflect-metadata: "npm:^0.2.2"
     rxjs: "npm:~7.8.2"
+    saxes: "npm:^6.0.0"
     ts-node: "npm:10.9.2"
     tsconfig-paths: "npm:^4.2.0"
     tslib: "npm:^2.9.1"

@@ -1,0 +1,32 @@
+<section class="card progress-card" aria-label="Wörterbuchfortschritt">
+    <div class="progress-header">
+        <div>
+            <div id="game-progress-label">Bekannte Wörter gefunden</div>
+            <strong>{{ progress().knownWordsFoundCount }} von {{ progress().possibleWordCount }}</strong>
+        </div>
+        <span class="percentage">{{ displayedPercentage() }} %</span>
+    </div>
+    <div class="track">
+        <progress max="100" [value]="percentage()" aria-labelledby="game-progress-label"></progress>
+        @for (milestone of milestones; track milestone.threshold) {
+            <span
+                class="marker"
+                [style.left.%]="milestone.threshold"
+                [class.reached]="milestone.threshold <= currentMilestone().threshold"
+                [class.current]="milestone === currentMilestone()"
+                [attr.title]="milestone.name + ' · ' + milestone.threshold + ' %'"
+                aria-hidden="true"
+            ></span>
+        }
+    </div>
+    <div class="progress-footer" aria-live="polite">
+        <strong>{{ currentMilestone().name }}</strong>
+        @if (progress().possibleWordCount === 0) {
+            <span>Für diese Buchstaben gibt es keine bekannten Wörter.</span>
+        } @else if (remaining() === 0) {
+            <span>Glückwunsch, du hast alle bekannten Wörter gefunden!</span>
+        } @else {
+            <span>Noch {{ remaining() }} {{ remaining() === 1 ? 'bekanntes Wort' : 'bekannte Wörter' }}</span>
+        }
+    </div>
+</section>

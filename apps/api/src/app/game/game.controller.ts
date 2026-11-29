@@ -33,7 +33,7 @@ export class GameController {
                         characters: g.characters,
                         totalScore: g.totalScore,
                         wordsCount: g.words.length,
-                    } as GameListItemDto)
+                    }) as GameListItemDto
             )
         );
     }
@@ -49,7 +49,7 @@ export class GameController {
                         characters: g.characters,
                         totalScore: g.totalScore,
                         wordsCount: g.words.length,
-                    } as GameListItemDto)
+                    }) as GameListItemDto
             )
         );
     }
@@ -70,13 +70,17 @@ export class GameController {
 
     @UseGuards(JwtAuthGuard)
     @Get(':gameId')
-    async getGame(@User() user: RequestUser, @Param('gameId', ObjectIdValidationPipe) gameId: string) {
+    async getGame(
+        @User() user: RequestUser,
+        @Param('gameId', ObjectIdValidationPipe) gameId: string
+    ): Promise<GameDetailDto> {
         const game = await this.gameService.findByIdOrThrow(user, gameId);
         return {
             _id: game._id.toString(),
             characters: game.characters,
             words: game.words,
             totalScore: game.totalScore,
-        } as GameDetailDto;
+            ...(await this.gameService.getProgress(game)),
+        };
     }
 }

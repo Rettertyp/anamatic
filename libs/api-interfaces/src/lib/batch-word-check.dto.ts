@@ -1,4 +1,5 @@
 import { IsArray, IsString } from 'class-validator';
+import type { wordAnswer } from './wordChecker.dto';
 
 export class BatchWordCheckDto {
     @IsArray()
@@ -8,8 +9,5 @@ export class BatchWordCheckDto {
 
 export type BatchWordCheckResponseDto = Array<{
     word: string;
-    answer: {
-        wordExists: boolean;
-        points?: number;
-    };
+    answer: wordAnswer;
 }>;
