@@ -22,12 +22,10 @@ export class GameSessionService {
     updateProgress(gameId: string | null, progress: GameProgressDto): void {
         if (!gameId || this.gameId !== gameId) return;
 
-        // Successful submissions can finish in a different order from their writes.
-        if (progress.knownWordsFoundCount >= (this.progress()?.knownWordsFoundCount ?? 0)) {
-            this.progressSignal.set({
-                possibleWordCount: progress.possibleWordCount,
-                knownWordsFoundCount: progress.knownWordsFoundCount,
-            });
-        }
+        // Either count can be newer when successful requests finish out of order.
+        this.progressSignal.update((current) => ({
+            possibleWordCount: Math.max(progress.possibleWordCount, current?.possibleWordCount ?? 0),
+            knownWordsFoundCount: Math.max(progress.knownWordsFoundCount, current?.knownWordsFoundCount ?? 0),
+        }));
     }
 }

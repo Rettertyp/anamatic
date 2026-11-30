@@ -63,6 +63,7 @@ export class GameService {
                 words: [],
                 possibleWordCount,
                 dictionaryVersion,
+                dictionaryProgressMigrated: true,
             });
             await game.save();
 
@@ -112,6 +113,8 @@ export class GameService {
             throw new BadRequestException(`Word ${word} cannot be made with the characters of the game.`);
         }
 
+        await this.dictionary.learnAcceptedWords([word]);
+
         const updated = await this.gameModel
             .findOneAndUpdate(
                 { _id: game._id, 'words.word': { $ne: word } },
@@ -131,12 +134,15 @@ export class GameService {
 
     async getProgress(game: GameDocument): Promise<GameProgressDto> {
         const dictionaryVersion = game.dictionaryVersion ?? (await this.dictionary.getReadyVersion('oldest'));
+        const count = await this.dictionary.countPossibleWords(game.characters, dictionaryVersion);
+        const possibleWordCount = Math.max(game.possibleWordCount ?? 0, count);
+        if (possibleWordCount !== game.possibleWordCount) {
+            // A slower request must not overwrite a target calculated after more words were learned.
+            await this.gameModel.updateOne({ _id: game._id }, { $max: { possibleWordCount } }).exec();
+        }
         return {
-            possibleWordCount: game.possibleWordCount,
-            knownWordsFoundCount: await this.dictionary.countKnownWords(
-                game.words.map(({ word }) => word),
-                dictionaryVersion
-            ),
+            possibleWordCount,
+            knownWordsFoundCount: new Set(game.words.map(({ word }) => word.normalize('NFC'))).size,
         };
     }
 
