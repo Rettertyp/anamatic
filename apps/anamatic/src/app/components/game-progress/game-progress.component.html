@@ -29,4 +29,7 @@
             <span>Noch {{ remaining() }} {{ remaining() === 1 ? 'bekanntes Wort' : 'bekannte Wörter' }}</span>
         }
     </div>
+    @if (gameId(); as id) {
+        <app-game-hint [gameId]="id"></app-game-hint>
+    }
 </section>

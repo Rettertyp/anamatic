@@ -1,0 +1,42 @@
+<div class="hints">
+    <div class="hint-actions">
+        <button
+            type="button"
+            [disabled]="busy() || state()?.remaining === 0 || (!state() && !failed())"
+            (click)="act(false)"
+        >Gib mir einen Hinweis</button>
+        @if (state(); as hint) {
+            <span>
+                @switch (hint.remaining) {
+                    @case (0) { Heute hast du alle drei Hinweise genutzt. }
+                    @case (1) { Heute noch ein Hinweis }
+                    @default { Heute noch {{ hint.remaining }} Hinweise }
+                }
+            </span>
+        }
+    </div>
+
+    <div aria-live="polite">
+        @if (state()?.active; as hint) {
+            <div class="hint-word">
+                <div class="hint-letters" role="img"
+                    [attr.aria-label]="'Hinweis mit ' + hint.length + ' Buchstaben. Aufgedeckt: ' + slots().join(' ')">
+                    @for (letter of slots(); track $index) {
+                        <span [class.hidden-letter]="!letter" aria-hidden="true">{{ letter || '•' }}</span>
+                    }
+                </div>
+                @if (slots().includes('')) {
+                    <button type="button" [disabled]="busy()" (click)="act(true)">Ich brauche mehr Hilfe</button>
+                }
+            </div>
+        } @else if (solved()) {
+            <p class="hint-success">Richtig! Du hast das gesuchte Wort gefunden.</p>
+        }
+        @if (state()?.noCandidate) {
+            <p>Für dieses Spiel ist gerade kein weiterer Hinweis verfügbar.</p>
+        }
+        @if (failed()) {
+            <p>Der Hinweis konnte nicht geladen werden. Versuch es noch einmal.</p>
+        }
+    </div>
+</div>

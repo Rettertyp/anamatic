@@ -41,6 +41,7 @@ export class GameComponent implements OnInit {
     private readonly backendStatusService = inject(BackendStatusService);
 
     protected readonly progress = this.gameSessionService.progress;
+    protected readonly gameId = this.gameSessionService.currentGameId;
     protected readonly serverIsAwake = this.backendStatusService.isAwake;
     private readonly letters = this.characterService.characterList;
     protected readonly uppercase = linkedSignal({

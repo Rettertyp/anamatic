@@ -6,6 +6,7 @@ import { GameProgressDto } from '@retter/api-interfaces';
 })
 export class GameSessionService {
     private readonly gameIdSignal = signal<string | null>(null);
+    readonly currentGameId = this.gameIdSignal.asReadonly();
 
     private readonly progressSignal = signal<GameProgressDto | null>(null);
     readonly progress = this.progressSignal.asReadonly();

@@ -20,6 +20,26 @@ export class CorrectWord {
     points: number;
 }
 
+@Schema({ _id: false })
+export class GameHints {
+    @Prop({ type: String, required: true })
+    day: string;
+
+    @Prop({ type: [String], required: true })
+    issuedWords: string[];
+
+    @Prop({ type: Number, required: true })
+    revision: number;
+
+    @Prop({ type: String, required: true })
+    word: string;
+
+    @Prop({ type: Number, required: true })
+    visibleCharacters: number;
+}
+
+const GameHintsSchema = SchemaFactory.createForClass(GameHints);
+
 /**
  * The schema for a game.
  */
@@ -73,6 +93,9 @@ export class Game {
 
     @Prop({ type: Boolean })
     dictionaryProgressMigrated?: boolean;
+
+    @Prop({ type: GameHintsSchema, default: undefined })
+    hints?: GameHints;
 
     /**
      * The timestamp when the game was last played.
