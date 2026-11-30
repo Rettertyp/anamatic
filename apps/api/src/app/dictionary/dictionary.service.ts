@@ -1,6 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { checkWordConsistsOfChars } from '@retter/util';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import { Model, QueryFilter } from 'mongoose';
 import { DICTIONARY_COLLATION, DictionaryVersion, DictionaryWord } from './dictionary.schema';
 import { getSignature, getSubsetSignatures, getTileRestrictions } from './dictionary-signature';
 
@@ -27,18 +28,37 @@ export class DictionaryService {
 
     async countPossibleWords(letters: string[], version?: string): Promise<number> {
         const dictionaryVersion = version ?? (await this.getReadyVersion());
-        const signatures = getSubsetSignatures(letters);
-        if (signatures.length === 0) return 0;
-
-        const restrictions = getTileRestrictions(letters);
         return this.words
-            .countDocuments({
-                signature: { $in: signatures },
-                $or: [{ versions: dictionaryVersion }, { learned: true }],
-                ...(restrictions.length > 0 && { $nor: restrictions.map((word) => ({ word })) }),
-            })
+            .countDocuments(this.getPlayableWords(letters, dictionaryVersion))
             .collation(DICTIONARY_COLLATION)
             .exec();
+    }
+
+    async findHint(letters: string[], version: string, excluded: string[]): Promise<string | undefined> {
+        const cursor = this.words
+            .find({ ...this.getPlayableWords(letters, version), word: { $nin: excluded } })
+            .collation(DICTIONARY_COLLATION)
+            .select('word -_id')
+            .sort({ length: 1, word: 1 })
+            .lean()
+            .cursor({ batchSize: 20 });
+        try {
+            for await (const { word } of cursor) {
+                if (checkWordConsistsOfChars(word, letters)) return word;
+            }
+        } finally {
+            await cursor.close();
+        }
+        return undefined;
+    }
+
+    private getPlayableWords(letters: string[], version: string): QueryFilter<DictionaryWord> {
+        const restrictions = getTileRestrictions(letters);
+        return {
+            signature: { $in: getSubsetSignatures(letters) },
+            $or: [{ versions: version }, { learned: true }],
+            ...(restrictions.length > 0 && { $nor: restrictions.map((word) => ({ word })) }),
+        };
     }
 
     async learnAcceptedWords(words: string[]): Promise<void> {

@@ -4,6 +4,7 @@ import { Observable, lastValueFrom, of, share, tap } from 'rxjs';
 import { environment } from '../environment/environment';
 import {
     GameDetailDto,
+    GameHintStateDto,
     NewGameDto,
     CreatedGameDto,
     GameListItemDto,
@@ -160,6 +161,41 @@ export class ApiService {
                 headers: this.headers,
                 withCredentials: true,
             })
+        );
+    }
+
+    getGameHint(gameId: string): Promise<GameHintStateDto> {
+        return lastValueFrom(
+            this.http.get<GameHintStateDto>(`${this.baseUrl}/game/${gameId}/hints`, {
+                headers: this.headers,
+                withCredentials: true,
+            })
+        );
+    }
+
+    requestGameHint(gameId: string, revision: number): Promise<GameHintStateDto> {
+        return lastValueFrom(
+            this.http.post<GameHintStateDto>(
+                `${this.baseUrl}/game/${gameId}/hints`,
+                { revision },
+                {
+                    headers: this.headers,
+                    withCredentials: true,
+                }
+            )
+        );
+    }
+
+    revealGameHint(gameId: string, revision: number): Promise<GameHintStateDto> {
+        return lastValueFrom(
+            this.http.post<GameHintStateDto>(
+                `${this.baseUrl}/game/${gameId}/hints/reveal`,
+                { revision },
+                {
+                    headers: this.headers,
+                    withCredentials: true,
+                }
+            )
         );
     }
 

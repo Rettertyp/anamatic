@@ -1,14 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { GameProgressDto } from '@retter/api-interfaces';
+import { GameHintComponent } from '../game-hint/game-hint.component';
 
 @Component({
     selector: 'app-game-progress',
+    imports: [GameHintComponent],
     templateUrl: './game-progress.component.html',
     styleUrl: './game-progress.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GameProgressComponent {
     readonly progress = input.required<GameProgressDto>();
+    readonly gameId = input<string | null>(null);
 
     protected readonly milestones = [
         { name: 'Anfänger', threshold: 0 },

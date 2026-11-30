@@ -1,0 +1,84 @@
+.hints {
+    margin-top: 0.875rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--bg-tertiary);
+    font-size: 0.875rem;
+}
+
+.hint-actions,
+.hint-word {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem 1rem;
+}
+
+.hint-word {
+    margin-top: 0.75rem;
+}
+
+.hints button {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-sm);
+    background: var(--bg-primary);
+    color: var(--primary-dark);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hints button:disabled {
+    border-color: var(--bg-tertiary);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    cursor: default;
+}
+
+.hint-letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.hint-letters span {
+    display: grid;
+    place-items: center;
+    min-width: 1.625rem;
+    min-height: 2rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.hint-letters .hidden-letter {
+    color: var(--text-secondary);
+}
+
+.hints p {
+    margin: 0.625rem 0 0;
+}
+
+.hint-success {
+    font-weight: 700;
+    animation: hint-found 220ms ease-out;
+}
+
+@keyframes hint-found {
+    from {
+        opacity: 0;
+        transform: translateY(0.25rem);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hint-success {
+        animation: none;
+    }
+}

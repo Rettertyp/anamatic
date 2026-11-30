@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { Connection, createConnection, Model, Types } from 'mongoose';
 import { of } from 'rxjs';
+import { GameHintService } from '../game/game-hint.service';
 import { GameController } from '../game/game.controller';
 import { GameProgressMigration } from '../game/game-progress.migration';
 import { Game, GameSchema } from '../game/game.schema';
@@ -128,6 +129,53 @@ describeMongo('dictionary and game progress with MongoDB', () => {
 
         expect(await gameService.getProgress(updated)).toEqual({ possibleWordCount: 2, knownWordsFoundCount: 1 });
         expect(await dictionary.countPossibleWords([...'ees'])).toBe(0);
+    });
+
+    it('issues playable hints once per request, persists reveals and enforces the daily limit per game', async () => {
+        await importWords('As', 'Ass', 'Essen', 'Nase', 'See', 'Sehen');
+        const hints = new GameHintService(games, gameService, dictionary);
+        const { _id } = await gameService.create(user, letters);
+        const other = await gameService.create(user, letters);
+        await gameService.addWord(user, _id, 'As', 2);
+
+        const concurrent = await Promise.all([hints.request(user, _id, 0), hints.request(user, _id, 0)]);
+        expect(concurrent[0]).toEqual(concurrent[1]);
+        const first = concurrent[0];
+        expect(first).toMatchObject({ remaining: 2, active: { prefix: 'A', length: 3 } });
+        expect(JSON.stringify(first)).not.toContain('Ass');
+        expect(await hints.getState(user, _id)).toEqual(first);
+
+        const partial = await hints.reveal(user, _id, first.revision);
+        expect(partial).toMatchObject({ remaining: 2, active: { prefix: 'As', length: 3 } });
+        expect(await hints.reveal(user, _id, first.revision)).toEqual(partial);
+        const full = await hints.reveal(user, _id, partial.revision);
+        expect(full.active?.prefix).toBe('Ass');
+        expect(await hints.reveal(user, _id, full.revision)).toEqual(full);
+
+        const second = await hints.request(user, _id, full.revision);
+        expect(second).toMatchObject({ remaining: 1, active: { prefix: 'S', length: 3 } });
+        await gameService.addWord(user, _id, 'See', 5);
+        expect(await hints.getState(user, _id)).toMatchObject({ remaining: 1, active: null, solved: true });
+
+        const third = await hints.request(user, _id, second.revision);
+        expect(third).toMatchObject({ remaining: 0, active: { prefix: 'N', length: 4 } });
+        expect(await hints.request(user, _id, third.revision)).toEqual(third);
+        expect((await hints.request(user, other._id, 0)).remaining).toBe(2);
+
+        // Move the stored quota to yesterday while keeping the active hint.
+        await games.updateOne({ _id }, { $set: { 'hints.day': '2000-01-01' } }).exec();
+        expect(await hints.getState(user, _id)).toMatchObject({ remaining: 3, active: third.active });
+        const nextDay = await hints.request(user, _id, third.revision);
+        expect(nextDay).toMatchObject({ remaining: 2, active: { prefix: 'A', length: 3 } });
+        await expect(hints.getState({ ...user, _id: new Types.ObjectId() }, _id)).rejects.toThrow('does not belong');
+    });
+
+    it('does not charge for a hint when no undetected word can be made', async () => {
+        await importWords('As', 'Sehen');
+        const { _id } = await gameService.create(user, letters);
+        await gameService.addWord(user, _id, 'As', 2);
+        const hints = new GameHintService(games, gameService, dictionary);
+        expect(await hints.request(user, _id, 0)).toMatchObject({ remaining: 3, noCandidate: true, active: null });
     });
 
     it('learns all historical words before refreshing even previously saved targets', async () => {
