@@ -15,11 +15,21 @@ export class DictionaryWord {
 
     @Prop({ type: [String], required: true })
     versions: string[];
+
+    @Prop({ type: Boolean })
+    learned?: boolean;
 }
 
 export const DictionaryWordSchema = SchemaFactory.createForClass(DictionaryWord);
 DictionaryWordSchema.index({ word: 1 }, { unique: true, collation: DICTIONARY_COLLATION });
 DictionaryWordSchema.index({ signature: 1, versions: 1 }, { collation: DICTIONARY_COLLATION });
+DictionaryWordSchema.index(
+    { signature: 1 },
+    {
+        collation: DICTIONARY_COLLATION,
+        partialFilterExpression: { learned: true },
+    }
+);
 
 /** A version exists only after all its entries have been written successfully. */
 @Schema({ collection: 'dictionary_versions' })

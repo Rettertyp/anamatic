@@ -9,7 +9,7 @@ import { WordCheckerService } from './word-checker.service';
 import { WordListService } from './word-list.service';
 
 describe('dictionary progress after a submission', () => {
-    it('uses the server count and still scores words outside the dictionary', async () => {
+    it('uses both updated counts and scores a newly learned word', async () => {
         const session = new GameSessionService();
         session.setGameId('game');
         session.updateProgress('game', { knownWordsFoundCount: 0, possibleWordCount: 2 });
@@ -25,12 +25,12 @@ describe('dictionary progress after a submission', () => {
             .mockResolvedValueOnce({
                 wordExists: true,
                 points: 3,
-                gameProgress: { knownWordsFoundCount: 1, possibleWordCount: 2 },
+                gameProgress: { knownWordsFoundCount: 2, possibleWordCount: 3 },
             })
             .mockResolvedValueOnce({
                 wordExists: true,
                 points: 4,
-                gameProgress: { knownWordsFoundCount: 2, possibleWordCount: 2 },
+                gameProgress: { knownWordsFoundCount: 3, possibleWordCount: 3 },
             });
         const service = new GameService(
             { checkWord } as unknown as WordCheckerService,
@@ -47,19 +47,46 @@ describe('dictionary progress after a submission', () => {
         await service.processInput('Essen');
         expect(checkWord).toHaveBeenCalledTimes(1);
         await service.processInput('See');
-        expect(session.progress()?.knownWordsFoundCount).toBe(1);
+        expect(session.progress()).toEqual({ knownWordsFoundCount: 2, possibleWordCount: 3 });
         await service.processInput('essen');
-        expect(session.progress()?.knownWordsFoundCount).toBe(2);
+        expect(session.progress()).toEqual({ knownWordsFoundCount: 3, possibleWordCount: 3 });
         expect(words.correctWords().map(({ word }) => word)).toEqual(expect.arrayContaining(['Essen', 'See', 'essen']));
         expect(score.currentScore()).toBe(9);
     });
 
-    it('ignores progress received out of order or for a previous game', () => {
+    it('uses the refreshed maximum when loading the same game again', async () => {
+        const session = new GameSessionService();
+        session.setGameId('game');
+        session.updateProgress('game', { knownWordsFoundCount: 1, possibleWordCount: 2 });
+        const getGame = vi.fn().mockResolvedValue({
+            _id: 'game',
+            characters: [...'EESSNAS'],
+            words: [{ word: 'Essen', points: 10 }],
+            totalScore: 10,
+            knownWordsFoundCount: 1,
+            possibleWordCount: 3,
+        });
+        const service = new GameService(
+            {} as WordCheckerService,
+            new WordListService(),
+            session,
+            new CharacterService(),
+            { getGame } as unknown as ApiService,
+            new ScoreService(),
+            { navigate: vi.fn().mockResolvedValue(true) } as unknown as Router
+        );
+
+        await service.resumeGame('game');
+        expect(session.progress()).toEqual({ knownWordsFoundCount: 1, possibleWordCount: 3 });
+    });
+
+    it('keeps newer counts from reordered responses and ignores previous games', () => {
         const session = new GameSessionService();
         session.setGameId('first');
         session.updateProgress('first', { knownWordsFoundCount: 2, possibleWordCount: 2 });
-        session.updateProgress('first', { knownWordsFoundCount: 1, possibleWordCount: 2 });
-        expect(session.progress()?.knownWordsFoundCount).toBe(2);
+        session.updateProgress('first', { knownWordsFoundCount: 1, possibleWordCount: 3 });
+        session.updateProgress('first', { knownWordsFoundCount: 2, possibleWordCount: 2 });
+        expect(session.progress()).toEqual({ knownWordsFoundCount: 2, possibleWordCount: 3 });
         session.setGameId('second');
         session.updateProgress('first', { knownWordsFoundCount: 2, possibleWordCount: 2 });
         expect(session.progress()).toBeNull();

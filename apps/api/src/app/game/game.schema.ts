@@ -71,6 +71,9 @@ export class Game {
     @Prop({ type: String, required: true })
     dictionaryVersion: string;
 
+    @Prop({ type: Boolean })
+    dictionaryProgressMigrated?: boolean;
+
     /**
      * The timestamp when the game was last played.
      * Automatically updated when the game is saved.

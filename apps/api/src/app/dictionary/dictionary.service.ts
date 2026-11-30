@@ -2,7 +2,7 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { DICTIONARY_COLLATION, DictionaryVersion, DictionaryWord } from './dictionary.schema';
-import { getSubsetSignatures, getTileRestrictions } from './dictionary-signature';
+import { getSignature, getSubsetSignatures, getTileRestrictions } from './dictionary-signature';
 
 @Injectable()
 export class DictionaryService {
@@ -34,22 +34,30 @@ export class DictionaryService {
         return this.words
             .countDocuments({
                 signature: { $in: signatures },
-                versions: dictionaryVersion,
+                $or: [{ versions: dictionaryVersion }, { learned: true }],
                 ...(restrictions.length > 0 && { $nor: restrictions.map((word) => ({ word })) }),
             })
             .collation(DICTIONARY_COLLATION)
             .exec();
     }
 
-    countKnownWords(words: string[], version: string): Promise<number> {
-        if (words.length === 0) return Promise.resolve(0);
+    async learnAcceptedWords(words: string[]): Promise<void> {
+        const spellings = [...new Set(words.map((word) => word.normalize('NFC')))];
+        if (spellings.length === 0) return;
 
-        return this.words
-            .countDocuments({
-                word: { $in: [...new Set(words.map((word) => word.normalize('NFC')))] },
-                versions: version,
-            })
-            .collation(DICTIONARY_COLLATION)
-            .exec();
+        await this.words.bulkWrite(
+            spellings.map((word) => ({
+                updateOne: {
+                    filter: { word },
+                    update: {
+                        $set: { learned: true },
+                        $setOnInsert: { signature: getSignature(word), length: word.length, versions: [] },
+                    },
+                    upsert: true,
+                    collation: DICTIONARY_COLLATION,
+                },
+            })),
+            { ordered: false }
+        );
     }
 }

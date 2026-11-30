@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { Connection, createConnection, Model, Types } from 'mongoose';
 import { of } from 'rxjs';
+import { GameController } from '../game/game.controller';
 import { GameProgressMigration } from '../game/game-progress.migration';
 import { Game, GameSchema } from '../game/game.schema';
 import { GameService } from '../game/game.service';
@@ -64,7 +65,6 @@ describeMongo('dictionary and game progress with MongoDB', () => {
         expect(await dictionary.countPossibleWords([...letters, 'E'])).toBe(4);
         expect(await dictionary.countPossibleWords([...'ABCDEFGHIJK'])).toBe(1);
         expect(await dictionary.countPossibleWords([...'eEssN'])).toBe(2);
-        expect(await dictionary.countKnownWords(['Essen', 'essen', 'ESSEN', 'Essen'], imported.version)).toBe(2);
         const plan = await words
             .find({ signature: { $in: ['eenss', 'ees'] }, versions: imported.version })
             .collation({ locale: 'simple' })
@@ -72,32 +72,65 @@ describeMongo('dictionary and game progress with MongoDB', () => {
         expect(JSON.stringify(plan)).toContain('signature_1_versions_1');
     });
 
-    it('snapshots new games, leaves scoring to DWDS, and guards concurrent duplicate submissions', async () => {
-        await importWords('Essen', 'essen');
+    it('learns verified spellings and updates targets after submissions and on reload', async () => {
+        await importWords('Essen');
         const created = await gameService.create(user, letters);
-        expect(created).toMatchObject({ possibleWordCount: 2, knownWordsFoundCount: 0 });
-        await importWords('See');
-        expect((await gameService.create(user, letters)).possibleWordCount).toBe(1);
-        const get = jest.fn((url: string) => of({ data: url.includes('frequency') ? { frequency: 4 } : [{}] }));
-        const service = new WordService({ get } as unknown as HttpService, gameService);
+        const other = await gameService.create(user, letters);
+        expect(created).toMatchObject({ possibleWordCount: 1, knownWordsFoundCount: 0 });
+        const get = jest.fn((url: string, options: { params: { q: string } }) =>
+            of({ data: url.includes('frequency') ? { frequency: 4 } : options.params.q === 'nein' ? [] : [{}] })
+        );
+        const service = new WordService({ get } as unknown as HttpService, gameService, dictionary);
+        const controller = new GameController(gameService);
 
-        const accepted = await service.checkWord('Essen', created._id, user);
-        expect(accepted).toMatchObject({ wordExists: true, points: 10, gameProgress: { knownWordsFoundCount: 1 } });
-        const batch = await service.checkWordsInBatch(['See', 'essen'], created._id, user);
+        await expect(service.checkWord('nein')).resolves.toEqual({ wordExists: false });
+        await expect(service.checkWordsInBatch(['Zebra'], created._id, user)).rejects.toThrow('cannot be made');
+        expect(await words.countDocuments()).toBe(1);
+
+        const accepted = await service.checkWord('essen', created._id, user);
+        expect(accepted).toEqual({
+            wordExists: true,
+            points: 10,
+            gameProgress: { possibleWordCount: 2, knownWordsFoundCount: 1 },
+        });
+        expect(await games.findById(other._id).lean().exec()).toMatchObject({ possibleWordCount: 1 });
+        await expect(controller.getGame(user, other._id)).resolves.toMatchObject({
+            possibleWordCount: 2,
+            knownWordsFoundCount: 0,
+        });
+        expect(await games.findById(other._id).lean().exec()).toMatchObject({ possibleWordCount: 2 });
+
+        const batch = await service.checkWordsInBatch(['See', 'Ass'], created._id, user);
         expect(batch[0].answer).toMatchObject({ wordExists: true, points: 5 });
-        expect(batch[1].answer.gameProgress).toEqual({ possibleWordCount: 2, knownWordsFoundCount: 2 });
+        expect(batch[1].answer.gameProgress).toEqual({ possibleWordCount: 4, knownWordsFoundCount: 3 });
+        await Promise.all([service.checkWord('As'), service.checkWord('As')]);
+        await expect(controller.getGame(user, other._id)).resolves.toMatchObject({ possibleWordCount: 5 });
+
         const duplicates = await Promise.allSettled([
-            service.checkWord('Ass', created._id, user),
-            service.checkWord('Ass', created._id, user),
+            service.checkWord('Essen', created._id, user),
+            service.checkWord('Essen', created._id, user),
         ]);
         expect(duplicates.filter(({ status }) => status === 'fulfilled')).toHaveLength(1);
         const game = await gameService.findByIdOrThrow(user, created._id);
-        expect(game.words.map(({ word }) => word)).toEqual(['Essen', 'See', 'essen', 'Ass']);
+        expect(game.words.map(({ word }) => word)).toEqual(['essen', 'See', 'Ass', 'Essen']);
         expect(game.totalScore).toBe(30);
-        expect(await gameService.getProgress(game)).toEqual({ possibleWordCount: 2, knownWordsFoundCount: 2 });
+        expect(await words.countDocuments({ learned: true })).toBe(5);
+
+        await importWords('Sehen');
+        expect((await gameService.create(user, letters)).possibleWordCount).toBe(5);
+        expect(await gameService.getProgress(game)).toEqual({ possibleWordCount: 5, knownWordsFoundCount: 4 });
     });
 
-    it('fails safely before import and backfills null or missing counts without changing game data', async () => {
+    it('counts a learned spelling that can use the uppercase equivalent of a tile', async () => {
+        await importWords('Essen');
+        const game = await gameService.create(user, letters);
+        const updated = await gameService.addWord(user, game._id, 'ſee', 5);
+
+        expect(await gameService.getProgress(updated)).toEqual({ possibleWordCount: 2, knownWordsFoundCount: 1 });
+        expect(await dictionary.countPossibleWords([...'ees'])).toBe(0);
+    });
+
+    it('learns all historical words before refreshing even previously saved targets', async () => {
         const lastPlayed = new Date('2024-01-01T00:00:00Z');
         const legacy = {
             user: user._id,
@@ -109,7 +142,16 @@ describeMongo('dictionary and game progress with MongoDB', () => {
         const { insertedIds } = await games.collection.insertMany([
             legacy,
             { ...legacy, _id: new Types.ObjectId(), characters: [...letters].reverse(), possibleWordCount: null },
-            { ...legacy, _id: new Types.ObjectId(), possibleWordCount: 8 },
+            {
+                ...legacy,
+                _id: new Types.ObjectId(),
+                words: [
+                    { word: 'See', points: 7 },
+                    { word: 'Ass', points: 5 },
+                ],
+                totalScore: 12,
+                possibleWordCount: 8,
+            },
         ]);
         await expect(migration.onApplicationBootstrap()).rejects.toThrow('dictionary is unavailable');
         expect(await games.countDocuments({ possibleWordCount: null })).toBe(2);
@@ -120,9 +162,18 @@ describeMongo('dictionary and game progress with MongoDB', () => {
         await migration.onApplicationBootstrap();
         expect(count).toHaveBeenCalledTimes(1);
         const migrated = await games.findById(insertedIds[0]).lean().exec();
-        expect(migrated).toMatchObject({ ...legacy, possibleWordCount: 2, dictionaryVersion: version });
-        expect((await games.findById(insertedIds[1]).lean().exec()).possibleWordCount).toBe(2);
-        expect((await games.findById(insertedIds[2]).lean().exec()).possibleWordCount).toBe(8);
+        expect(migrated).toMatchObject({ ...legacy, possibleWordCount: 3, dictionaryVersion: version });
+        expect((await games.findById(insertedIds[1]).lean().exec()).possibleWordCount).toBe(3);
+        expect(await games.findById(insertedIds[2]).lean().exec()).toMatchObject({
+            possibleWordCount: 3,
+            words: [
+                { word: 'See', points: 7 },
+                { word: 'Ass', points: 5 },
+            ],
+            totalScore: 12,
+            lastPlayed,
+        });
+        expect(await words.countDocuments({ learned: true })).toBe(2);
         count.mockRestore();
     });
 

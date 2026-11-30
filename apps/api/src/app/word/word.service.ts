@@ -6,6 +6,7 @@ import { wordAnswer, BatchWordCheckResponseDto } from '@retter/api-interfaces';
 import { RequestUser } from '../user/user.schema';
 import { GameService } from '../game/game.service';
 import { GameDocument } from '../game/game.schema';
+import { DictionaryService } from '../dictionary/dictionary.service';
 import { MIN_WORD_LENGTH } from '@retter/util';
 
 @Injectable()
@@ -14,7 +15,8 @@ export class WordService {
 
     constructor(
         private readonly httpService: HttpService,
-        private readonly gameService: GameService
+        private readonly gameService: GameService,
+        private readonly dictionary: DictionaryService
     ) {}
 
     private readonly dwdsUrl = 'https://www.dwds.de/api';
@@ -28,25 +30,23 @@ export class WordService {
      * @returns The frequency of the word / false if the word does not exist.
      */
     async checkWord(word: string, gameId?: string, user?: RequestUser): Promise<wordAnswer> {
-        // check if the word exists
-        const wordExists = await this.checkWordExists(word);
+        const answer = await this.validateWord(word);
+        if (!answer.wordExists) return answer;
 
-        if (!wordExists) return { wordExists: false };
-
-        // check the frequency of the word
-        const frequency: number = await this.getWordFrequency(word);
-        const points: number = this.calculatePoints(word, frequency);
-
-        // add the word to the game if gameId and user are provided
         if (gameId && user) {
-            const game = await this.gameService.addWord(user, gameId, word, points);
-            return { wordExists, points, gameProgress: await this.gameService.getProgress(game) };
+            const game = await this.gameService.addWord(user, gameId, word, answer.points);
+            return { ...answer, gameProgress: await this.gameService.getProgress(game) };
         }
 
-        return {
-            wordExists,
-            points,
-        };
+        await this.dictionary.learnAcceptedWords([word]);
+        return answer;
+    }
+
+    private async validateWord(word: string): Promise<{ wordExists: true; points: number } | { wordExists: false }> {
+        if (!(await this.checkWordExists(word))) return { wordExists: false };
+
+        const frequency = await this.getWordFrequency(word);
+        return { wordExists: true, points: this.calculatePoints(word, frequency) };
     }
 
     /**
@@ -103,8 +103,8 @@ export class WordService {
 
         let lastAccepted: { game: GameDocument; answer: wordAnswer } | undefined;
         for (const word of words) {
-            const answer = await this.checkWord(word);
-            if (answer.wordExists && answer.points !== undefined) {
+            const answer = await this.validateWord(word);
+            if (answer.wordExists) {
                 const game = await this.gameService.addWord(user, gameId, word, answer.points);
                 lastAccepted = { game, answer };
             }
