@@ -152,6 +152,8 @@ describeMongo('dictionary and game progress with MongoDB', () => {
         expect(full.active?.prefix).toBe('Ass');
         expect(await hints.reveal(user, _id, full.revision)).toEqual(full);
 
+        expect(await hints.request(user, _id, full.revision)).toEqual(full);
+        await gameService.addWord(user, _id, 'Ass', 5);
         const second = await hints.request(user, _id, full.revision);
         expect(second).toMatchObject({ remaining: 1, active: { prefix: 'S', length: 3 } });
         await gameService.addWord(user, _id, 'See', 5);
@@ -164,9 +166,12 @@ describeMongo('dictionary and game progress with MongoDB', () => {
 
         // Move the stored quota to yesterday while keeping the active hint.
         await games.updateOne({ _id }, { $set: { 'hints.day': '2000-01-01' } }).exec();
-        expect(await hints.getState(user, _id)).toMatchObject({ remaining: 3, active: third.active });
+        const refreshed = await hints.getState(user, _id);
+        expect(refreshed).toMatchObject({ remaining: 3, active: third.active });
+        expect(await hints.request(user, _id, third.revision)).toEqual(refreshed);
+        await gameService.addWord(user, _id, 'Nase', 5);
         const nextDay = await hints.request(user, _id, third.revision);
-        expect(nextDay).toMatchObject({ remaining: 2, active: { prefix: 'A', length: 3 } });
+        expect(nextDay).toMatchObject({ remaining: 2, active: { prefix: 'E', length: 5 } });
         await expect(hints.getState({ ...user, _id: new Types.ObjectId() }, _id)).rejects.toThrow('does not belong');
     });
 

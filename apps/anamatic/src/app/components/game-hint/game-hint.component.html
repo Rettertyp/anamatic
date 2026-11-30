@@ -1,20 +1,22 @@
 <div class="hints">
-    <div class="hint-actions">
-        <button
-            type="button"
-            [disabled]="busy() || state()?.remaining === 0 || (!state() && !failed())"
-            (click)="act(false)"
-        >Gib mir einen Hinweis</button>
-        @if (state(); as hint) {
-            <span>
-                @switch (hint.remaining) {
-                    @case (0) { Heute hast du alle drei Hinweise genutzt. }
-                    @case (1) { Heute noch ein Hinweis }
-                    @default { Heute noch {{ hint.remaining }} Hinweise }
-                }
-            </span>
-        }
-    </div>
+    @if (!state()?.active) {
+        <div class="hint-actions">
+            <button
+                type="button"
+                [disabled]="busy() || state()?.remaining === 0 || (!state() && !failed())"
+                (click)="act(false)"
+            >Gib mir einen Hinweis</button>
+            @if (state(); as hint) {
+                <span>
+                    @switch (hint.remaining) {
+                        @case (0) { Heute hast du alle drei Hinweise genutzt. }
+                        @case (1) { Heute noch ein Hinweis }
+                        @default { Heute noch {{ hint.remaining }} Hinweise }
+                    }
+                </span>
+            }
+        </div>
+    }
 
     <div aria-live="polite">
         @if (state()?.active; as hint) {

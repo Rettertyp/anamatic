@@ -31,11 +31,10 @@ export class GameHintService {
     async request(user: RequestUser, gameId: string, revision: number): Promise<GameHintStateDto> {
         const game = await this.gameService.findByIdOrThrow(user, gameId);
         const state = this.describe(game);
-        if (revision !== state.revision || state.remaining === 0) return state;
+        if (state.active || revision !== state.revision || state.remaining === 0) return state;
 
         const issuedWords = game.hints?.day === state.day ? game.hints.issuedWords : [];
         const excluded = new Set([...this.foundWords(game), ...issuedWords]);
-        if (game.hints) excluded.add(game.hints.word);
         const version = game.dictionaryVersion ?? (await this.dictionary.getReadyVersion('oldest'));
         const word = await this.dictionary.findHint(game.characters, version, [...excluded]);
         if (!word) return { ...state, noCandidate: true };
