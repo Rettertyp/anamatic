@@ -7,7 +7,7 @@ Words and their rarity are checked using the [DWDS API](https://www.dwds.de/d/ap
 
 ## Play Online
 
-You can play the game online at [https://rettertyp.github.io/play-anamatic/](https://rettertyp.github.io/play-anamatic/). Please note that the backend uses a free hosting provider, so it may take a while to start and the words might stay in the blue "pending" box for a bit.
+You can play the game online at [https://rettertyp.github.io/anamatic/](https://rettertyp.github.io/anamatic/). Please note that the backend uses a free hosting provider, so it may take a while to start and the words might stay in the blue "pending" box for a bit.
 
 ## Development
 
