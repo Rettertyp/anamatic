@@ -49,7 +49,8 @@ export function getTileRestrictions(letters: string[]): RegExp[] {
         const upper = character.toUpperCase();
         const usableCount = letters.filter((tile) => tile === character || tile === upper).length;
         if (usableCount < foldedCount) {
-            restrictions.push(new RegExp(`(?:[^${character}]*${character}){${usableCount + 1}}`));
+            const literal = RegExp.escape(character);
+            restrictions.push(new RegExp(`(?:[^${literal}]*${literal}){${usableCount + 1}}`));
         }
     }
     return restrictions;

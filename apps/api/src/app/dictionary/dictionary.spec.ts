@@ -1,5 +1,5 @@
 import { readDwdsHeadwords } from './dictionary-import';
-import { getSignature, getSubsetSignatures } from './dictionary-signature';
+import { getSignature, getSubsetSignatures, getTileRestrictions } from './dictionary-signature';
 
 describe('DWDS headword parser', () => {
     it('normalizes Unicode, preserves case and long words, and reads playable variants once', async () => {
@@ -42,5 +42,14 @@ describe('dictionary signatures', () => {
         expect(getSubsetSignatures(['E', 'E', 'S'])).toEqual(['es', 'ee', 'ees']);
         expect(getSubsetSignatures(['E'])).toEqual([]);
         expect(getSubsetSignatures([...'ABCDEFGHIJK'])).toHaveLength(2 ** 11 - 12);
+    });
+
+    it('keeps tile restrictions literal and preserves uppercase fallback', () => {
+        const tiles = ['S', 'ſ', 'E', 'E'];
+        const restrictions = getTileRestrictions(tiles);
+
+        expect(getTileRestrictions([...tiles, '[', '-', ']', '\\', '.'])).toEqual(restrictions);
+        expect(restrictions.some((pattern) => pattern.test('SeS'))).toBe(true);
+        expect(restrictions.some((pattern) => pattern.test('ſeſ'))).toBe(false);
     });
 });

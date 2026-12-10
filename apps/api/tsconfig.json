@@ -12,6 +12,7 @@
     ],
     "compilerOptions": {
         "esModuleInterop": true,
+        "lib": ["ES2022", "dom", "ES2025.RegExp"],
         "ignoreDeprecations": "6.0"
     }
 }
