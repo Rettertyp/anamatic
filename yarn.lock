@@ -46,6 +46,25 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@angular-devkit/core@npm:22.3.0":
+  version: 22.3.0
+  resolution: "@angular-devkit/core@npm:22.3.0"
+  dependencies:
+    ajv: "npm:8.20.0"
+    ajv-formats: "npm:3.0.1"
+    jsonc-parser: "npm:3.3.1"
+    picomatch: "npm:4.0.7"
+    rxjs: "npm:7.8.2"
+    source-map: "npm:0.8.0"
+  peerDependencies:
+    chokidar: ^6.0.0
+  peerDependenciesMeta:
+    chokidar:
+      optional: true
+  checksum: 10c0/9be177f01c98a7e2c2a457a2e2eeeab8669d56c6ffa4399d8e2919528c7c363d95802ae8640e0b3ab4e606d7169f038b040f3db99072ad7f1315217ddaaff92d
+  languageName: node
+  linkType: hard
+
 "@angular-devkit/core@npm:22.3.2":
   version: 22.3.2
   resolution: "@angular-devkit/core@npm:22.3.2"
@@ -75,6 +94,19 @@ __metadata:
     ora: "npm:9.4.1"
     rxjs: "npm:7.8.2"
   checksum: 10c0/3d455e5a3cbe9891ad30e20661355bc588e5bb6b4348aa260faf6bb4de82bb484eedc50eace12065f9d409b0bc5b87c5fbdec5a9beb180478dd13ab0da45a1fa
+  languageName: node
+  linkType: hard
+
+"@angular-devkit/schematics@npm:22.3.0":
+  version: 22.3.0
+  resolution: "@angular-devkit/schematics@npm:22.3.0"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.0"
+    jsonc-parser: "npm:3.3.1"
+    magic-string: "npm:1.4.5"
+    ora: "npm:10.0.0"
+    rxjs: "npm:7.8.2"
+  checksum: 10c0/b65c61ce135acb48769dc2780d9e11775a08817764635e687a0185d800a5d35835443c92040b04783ff509e8cd5b87b4081f0f83f26db4e4ec33249344442b92
   languageName: node
   linkType: hard
 
@@ -182,9 +214,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/cdk@npm:22.3.4":
-  version: 22.3.4
-  resolution: "@angular/cdk@npm:22.3.4"
+"@angular/cdk@npm:22.3.5":
+  version: 22.3.5
+  resolution: "@angular/cdk@npm:22.3.5"
   dependencies:
     parse5: "npm:^8.0.0"
     tslib: "npm:^2.3.0"
@@ -194,7 +226,7 @@ __metadata:
     "@angular/forms": ^22.0.0 || ^23.0.0
     "@angular/platform-browser": ^22.0.0 || ^23.0.0
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/59ec7aae3cb9ee3bacac28873d4bbc7ba421704954db8be17069fdf8f96f54d30fd3744554eabaabd60e443fbae0a3830126ae8c5a825612622fa5db2ebbacd3
+  checksum: 10c0/858aa4d7fa6bb5914bec489375ae5efd087a6864bc293e561d3e2601e60af8a585a3f621471999f2fd0bb34a17046295dab4467f239d65b021dca43d7a3c1dae
   languageName: node
   linkType: hard
 
@@ -302,19 +334,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@angular/material@npm:22.3.4":
-  version: 22.3.4
-  resolution: "@angular/material@npm:22.3.4"
+"@angular/material@npm:22.3.5":
+  version: 22.3.5
+  resolution: "@angular/material@npm:22.3.5"
   dependencies:
     tslib: "npm:^2.3.0"
   peerDependencies:
-    "@angular/cdk": 22.3.4
+    "@angular/cdk": 22.3.5
     "@angular/common": ^22.0.0 || ^23.0.0
     "@angular/core": ^22.0.0 || ^23.0.0
     "@angular/forms": ^22.0.0 || ^23.0.0
     "@angular/platform-browser": ^22.0.0 || ^23.0.0
     rxjs: ^6.5.3 || ^7.4.0
-  checksum: 10c0/638c34138066deb6340f33ac7a56da497bef825b7039de0cef3a30b92692e6cdb3cf76d1d1a11cc5cc0131cd5a7a17389b1368b654213dd2fe8d67b4be82653e
+  checksum: 10c0/e52574424390b1c9975aee96be15e47252b6f91feaf1fd994da89391e1382897e62de4b4c170bc43adf6ab3fe1329ce3971a0ee3c8e9318e92212fcd4afc4e0a
   languageName: node
   linkType: hard
 
@@ -874,6 +906,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@babel/helper-string-parser@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/helper-string-parser@npm:8.1.8"
+  checksum: 10c0/e68c4b17f7af25b91b17036741ffc9d1b31242ddfe0a3f1fbefb8cd9779cc3f31e026f1a8b3c2f8f3a7ec99e9a11e91c23356716494b54bf3a543be40b1dafa6
+  languageName: node
+  linkType: hard
+
 "@babel/helper-validator-identifier@npm:^7.27.1, @babel/helper-validator-identifier@npm:^7.28.5":
   version: 7.28.5
   resolution: "@babel/helper-validator-identifier@npm:7.28.5"
@@ -892,6 +931,13 @@ __metadata:
   version: 8.0.6
   resolution: "@babel/helper-validator-identifier@npm:8.0.6"
   checksum: 10c0/9170fe52f3c330945b259cfb5786fb0e1fb4bdafd4deedcb0d3cbe300e993c8df9ca2307734bd3009220799f3053d206557f78d942df0f41e565304e19d2595c
+  languageName: node
+  linkType: hard
+
+"@babel/helper-validator-identifier@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/helper-validator-identifier@npm:8.1.8"
+  checksum: 10c0/5096d6cac884fcaa4988e3ab5189e6226236ecb752a33af0249f129254696c07b7888408750b7ae2a1820378af9143fabfb2e0fa570e1a02f46a608da851b18c
   languageName: node
   linkType: hard
 
@@ -977,6 +1023,17 @@ __metadata:
   bin:
     parser: ./bin/babel-parser.js
   checksum: 10c0/025d49f54b5d67131eec95d72a9d7f253c161e4daf7f2633ea3da720b229b0cf9db7098d61007e83296ba8dedc1239d5713605165176190ef512e43f4a934eda
+  languageName: node
+  linkType: hard
+
+"@babel/parser@npm:^8.1.9":
+  version: 8.1.9
+  resolution: "@babel/parser@npm:8.1.9"
+  dependencies:
+    "@babel/types": "npm:^8.1.8"
+  bin:
+    parser: bin/babel-parser.js
+  checksum: 10c0/2d43df0f01aff1de99011e1abe2603975f9dfa7a5cd6c69b73325320bed4850b517f3d2d6eb25b18b59062b813cab92a7d713f3304f74219433b8e3ecb11a068
   languageName: node
   linkType: hard
 
@@ -2210,6 +2267,16 @@ __metadata:
     "@babel/helper-string-parser": "npm:^8.1.3"
     "@babel/helper-validator-identifier": "npm:^8.0.6"
   checksum: 10c0/2473410675394e43c968183488d87f422d51024ec9e813fb2752b4e40cac5c4e70ef00ddc27e6a59e033d5e48cc87f24ff5c15bf94bfd940476814568bb18548
+  languageName: node
+  linkType: hard
+
+"@babel/types@npm:^8.1.8":
+  version: 8.1.8
+  resolution: "@babel/types@npm:8.1.8"
+  dependencies:
+    "@babel/helper-string-parser": "npm:^8.1.8"
+    "@babel/helper-validator-identifier": "npm:^8.1.8"
+  checksum: 10c0/c57bc6683fadbf6d5d19ce7a65ca879ae12221bbcd780c61599e951f20639913ba636e0651b0f5635bb0a97da27f3360748ac6bfc07d82f1ef0d2ffee91a1935
   languageName: node
   linkType: hard
 
@@ -3856,20 +3923,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/axios@npm:12.0.2":
-  version: 12.0.2
-  resolution: "@nestjs/axios@npm:12.0.2"
+"@nestjs/axios@npm:12.0.3":
+  version: 12.0.3
+  resolution: "@nestjs/axios@npm:12.0.3"
   peerDependencies:
     "@nestjs/common": ^10.0.0 || ^11.0.0 || ^12.0.0
     axios: ^1.3.1
     rxjs: ^7.0.0
-  checksum: 10c0/26eef679cd20ce2e726d683e472063f7e5aa1d4da14ad08836a1398f5094de75755d8aff786de1bd1511ca476cb172671c3eb3b1c1796f19edfe5285488ea00c
+  checksum: 10c0/1944def1d45332e2676c07fe7d02d66573817b6fdc6863d54d31fbd187b46e180e407d8753a9886db2fc13cc39c9e14a01727b203cfbac8b9f14f8c900a07274
   languageName: node
   linkType: hard
 
-"@nestjs/common@npm:12.7.4":
-  version: 12.7.4
-  resolution: "@nestjs/common@npm:12.7.4"
+"@nestjs/common@npm:12.7.6":
+  version: 12.7.6
+  resolution: "@nestjs/common@npm:12.7.6"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     file-type: "npm:22.3.0"
@@ -3887,28 +3954,28 @@ __metadata:
       optional: true
     class-validator:
       optional: true
-  checksum: 10c0/c17abe10f37fdd01eacaf109cf84fbbccc2d9c5462aa7dd3276a22cbbcc2fdf10392cb9191ee5e6cf3dc1adf19d23ee08dc7199eb1ee420e9e0869c5bdf2d60e
+  checksum: 10c0/c9619e5ab22cef18f9aa90272a21309643be4cb1dc6ce160f5081aa6cb0fa84de145956467aa24d22a55fbb39aadfded2e1f3b2a81c768d69fded79affbd00d8
   languageName: node
   linkType: hard
 
-"@nestjs/config@npm:12.1.1":
-  version: 12.1.1
-  resolution: "@nestjs/config@npm:12.1.1"
+"@nestjs/config@npm:12.1.2":
+  version: 12.1.2
+  resolution: "@nestjs/config@npm:12.1.2"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
-    dotenv: "npm:18.0.3"
+    dotenv: "npm:18.0.10"
     dotenv-expand: "npm:13.0.0"
-    es-toolkit: "npm:1.53.1"
+    es-toolkit: "npm:1.53.2"
   peerDependencies:
     "@nestjs/common": ^11.0.0 || ^12.0.0
     rxjs: ^7.1.0
-  checksum: 10c0/c6931abf2f1729f8ac752ba1879002265cb9b073479b46c6c675f31ef4e00c31abe85010f5cc697fe9e3b8b3ad41b3519ccffd11e8acd78f1cb570ac624fd71f
+  checksum: 10c0/f27acb4cf0e883600c706eb788f6959c3ead58082d62410cc89e46f596f6d29641ceaf953c4c242f563ecf387987f7382e1f9ad8aca433fc33eea53b7627fd9e
   languageName: node
   linkType: hard
 
-"@nestjs/core@npm:12.7.4":
-  version: 12.7.4
-  resolution: "@nestjs/core@npm:12.7.4"
+"@nestjs/core@npm:12.7.6":
+  version: 12.7.6
+  resolution: "@nestjs/core@npm:12.7.6"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     fast-safe-stringify: "npm:2.1.1"
@@ -3930,47 +3997,47 @@ __metadata:
       optional: true
     "@nestjs/websockets":
       optional: true
-  checksum: 10c0/709cd9e5638f336b20800bec52378687a62020188649cc987037abcf4777ddd970b458c69597a9dab10ae0cefbe77749bc67a374794a0e4c9e977affe2b98f3a
+  checksum: 10c0/9794fb0fd4d9ae7783983a739f9266a4eac78789732b7adfe60c755cc94f95dc63b5e2864bfd6b36c4ec99dd739560d6224b7fec6fee5d09d6f2dca5547ad523
   languageName: node
   linkType: hard
 
-"@nestjs/jwt@npm:12.0.5":
-  version: 12.0.5
-  resolution: "@nestjs/jwt@npm:12.0.5"
+"@nestjs/jwt@npm:12.0.6":
+  version: 12.0.6
+  resolution: "@nestjs/jwt@npm:12.0.6"
   dependencies:
     "@types/jsonwebtoken": "npm:9.0.10"
     jsonwebtoken: "npm:9.0.3"
   peerDependencies:
     "@nestjs/common": ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0
-  checksum: 10c0/ed4093749037245fee469fa4d9696a228873053d86579e3127d1e1960535db5f389a912f89ee8e139fcc9d0ef69e73a9fce72a5fa78c2722929f4fa0691275ae
+  checksum: 10c0/ac62928e30198acccdaff40991406456fb989ce9abf1ccdc95e542affeca22cc145d517aa25c2cc197fa71e669b2d41ccf6d451f4a737762090b41f59acf1c0b
   languageName: node
   linkType: hard
 
-"@nestjs/mongoose@npm:12.0.2":
-  version: 12.0.2
-  resolution: "@nestjs/mongoose@npm:12.0.2"
+"@nestjs/mongoose@npm:12.0.3":
+  version: 12.0.3
+  resolution: "@nestjs/mongoose@npm:12.0.3"
   peerDependencies:
     "@nestjs/common": ^11.0.0 || ^12.0.0
     "@nestjs/core": ^11.0.0 || ^12.0.0
     mongoose: ^7.0.0 || ^8.0.0 || ^9.0.0
     rxjs: ^7.0.0
-  checksum: 10c0/bc273583ff71a2cb70939822b877ebf5014e28b4d09313d708612f740ddde2c9c260fe6b0c9508329e020dde1d427b67bd8068b7d1b9dc6f1ec0ae7d23265049
+  checksum: 10c0/19333d48abbb159c0d4ad7cf8fb683545c016086bac28c860ac54a086517661338dcb044843bee1ec65e2c298190cde01820669345af6987c950b258bcd2de4c
   languageName: node
   linkType: hard
 
-"@nestjs/passport@npm:12.0.2":
-  version: 12.0.2
-  resolution: "@nestjs/passport@npm:12.0.2"
+"@nestjs/passport@npm:12.0.3":
+  version: 12.0.3
+  resolution: "@nestjs/passport@npm:12.0.3"
   peerDependencies:
     "@nestjs/common": ^11.0.0 || ^12.0.0
     passport: ^0.5.0 || ^0.6.0 || ^0.7.0
-  checksum: 10c0/dd5a88df4cfb2bcbf846d0dde386dc767523a311e336966bc0bc43d9584c48d518dbc8419d132d360cc2b6db7946c170b8724eec8768d6c1b3780cf823559ed7
+  checksum: 10c0/ee752ec5946b318a1297e2619a9763e2489b4fc41d248a79b4120cd8448088eb585a0c8282215f2d80fadad13464f5b7836091ef1799a58da6907e184e15799f
   languageName: node
   linkType: hard
 
-"@nestjs/platform-express@npm:12.7.4":
-  version: 12.7.4
-  resolution: "@nestjs/platform-express@npm:12.7.4"
+"@nestjs/platform-express@npm:12.7.6":
+  version: 12.7.6
+  resolution: "@nestjs/platform-express@npm:12.7.6"
   dependencies:
     cors: "npm:2.8.6"
     express: "npm:5.3.0"
@@ -3981,11 +4048,31 @@ __metadata:
     "@nestjs/common": ^12.0.0
     "@nestjs/core": ^12.0.0
     rxjs: ^7.1.0
-  checksum: 10c0/cc83770008724e721c9aea5eccbb98f4b3c572bbf0f8aac4692461c898165bc5b3e4136c7dd7e83c70607e7431de143ff3a2327852ee71e5197ae25e01236810
+  checksum: 10c0/747345030f6791dd49270e9b152e8fd095ad90de5ce6c5101156c7d922b9aa22c2b6ccc666e91aae812c4f797a7a86a6bdd459c88ff6edbc8d3d94f1c52508ea
   languageName: node
   linkType: hard
 
-"@nestjs/schematics@npm:12.0.17, @nestjs/schematics@npm:>=11.0.0 <13.0.0":
+"@nestjs/schematics@npm:12.1.0":
+  version: 12.1.0
+  resolution: "@nestjs/schematics@npm:12.1.0"
+  dependencies:
+    "@angular-devkit/core": "npm:22.3.0"
+    "@angular-devkit/schematics": "npm:22.3.0"
+    "@babel/parser": "npm:^8.1.9"
+    "@babel/types": "npm:^8.1.8"
+    comment-json: "npm:5.0.0"
+    jsonc-parser: "npm:3.3.1"
+    pluralize: "npm:8.0.0"
+  peerDependencies:
+    prettier: ^3.0.0
+  peerDependenciesMeta:
+    prettier:
+      optional: true
+  checksum: 10c0/66030bc4a8d1a9c4b5f36e8733c696b685537e80b6795300ee07aa0d6705201488cc66e7a4e6cc4c1705b272ab5a441c4ea5a18750a85df6ef143a504bd56eb8
+  languageName: node
+  linkType: hard
+
+"@nestjs/schematics@npm:>=11.0.0 <13.0.0":
   version: 12.0.17
   resolution: "@nestjs/schematics@npm:12.0.17"
   dependencies:
@@ -4004,9 +4091,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/testing@npm:12.7.4":
-  version: 12.7.4
-  resolution: "@nestjs/testing@npm:12.7.4"
+"@nestjs/testing@npm:12.7.6":
+  version: 12.7.6
+  resolution: "@nestjs/testing@npm:12.7.6"
   dependencies:
     tslib: "npm:2.9.1"
   peerDependencies:
@@ -4019,7 +4106,7 @@ __metadata:
       optional: true
     "@nestjs/platform-express":
       optional: true
-  checksum: 10c0/045f51d7415abc948619ec27bd61db43563fca169e0359c6a13613d958cbcd527ca85424140b261da56ae4a2bb46f7ab90bbfa9f5dc1801deb012da7d57af70b
+  checksum: 10c0/6656aedcfdeefe75cda457edafbdf90cfffd6b8f4f635bd8c35dba073b0569f625f9097cb90cfcf2bb4a1fd070737668f1c0bfcace95bb150ecd257c0ddb4dc4
   languageName: node
   linkType: hard
 
@@ -7007,27 +7094,27 @@ __metadata:
     "@angular-devkit/core": "npm:22.3.2"
     "@angular-devkit/schematics": "npm:22.3.2"
     "@angular/build": "npm:22.3.2"
-    "@angular/cdk": "npm:22.3.4"
+    "@angular/cdk": "npm:22.3.5"
     "@angular/cli": "npm:22.3.2"
     "@angular/common": "npm:22.3.4"
     "@angular/compiler": "npm:22.3.4"
     "@angular/compiler-cli": "npm:22.3.4"
     "@angular/core": "npm:22.3.4"
     "@angular/forms": "npm:22.3.4"
-    "@angular/material": "npm:22.3.4"
+    "@angular/material": "npm:22.3.5"
     "@angular/platform-browser": "npm:22.3.4"
     "@angular/router": "npm:22.3.4"
     "@eslint/js": "npm:10.0.1"
-    "@nestjs/axios": "npm:12.0.2"
-    "@nestjs/common": "npm:12.7.4"
-    "@nestjs/config": "npm:12.1.1"
-    "@nestjs/core": "npm:12.7.4"
-    "@nestjs/jwt": "npm:12.0.5"
-    "@nestjs/mongoose": "npm:12.0.2"
-    "@nestjs/passport": "npm:12.0.2"
-    "@nestjs/platform-express": "npm:12.7.4"
-    "@nestjs/schematics": "npm:12.0.17"
-    "@nestjs/testing": "npm:12.7.4"
+    "@nestjs/axios": "npm:12.0.3"
+    "@nestjs/common": "npm:12.7.6"
+    "@nestjs/config": "npm:12.1.2"
+    "@nestjs/core": "npm:12.7.6"
+    "@nestjs/jwt": "npm:12.0.6"
+    "@nestjs/mongoose": "npm:12.0.3"
+    "@nestjs/passport": "npm:12.0.3"
+    "@nestjs/platform-express": "npm:12.7.6"
+    "@nestjs/schematics": "npm:12.1.0"
+    "@nestjs/testing": "npm:12.7.6"
     "@nx/angular": "npm:24.2.1"
     "@nx/eslint": "npm:24.2.1"
     "@nx/eslint-plugin": "npm:24.2.1"
@@ -8669,12 +8756,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"dotenv@npm:18.0.3":
-  version: 18.0.3
-  resolution: "dotenv@npm:18.0.3"
+"dotenv@npm:18.0.10":
+  version: 18.0.10
+  resolution: "dotenv@npm:18.0.10"
   bin:
-    dotenv: dist/index.cjs
-  checksum: 10c0/0132d3dba2022808c31d0c8191cd8567351c8a1b932f751237cfe502563b9eaab309754bd66e5965f2ccee887c3527f883e29016cb4d691df8519e7fc3d452fd
+    dotenv: dist/cli.cjs
+  checksum: 10c0/f07945aeb35f78fe54495025fb10c155cbefa15bdd04a4063aba8519d2756c647ce43f3e0cacbab1e5a7200376f740cbe3e4e7432571ecf4d99eeade7c1dd3a7
   languageName: node
   linkType: hard
 
@@ -8931,17 +9018,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-toolkit@npm:1.53.1":
-  version: 1.53.1
-  resolution: "es-toolkit@npm:1.53.1"
+"es-toolkit@npm:1.53.2":
+  version: 1.53.2
+  resolution: "es-toolkit@npm:1.53.2"
   dependenciesMeta:
-    "@trivago/prettier-plugin-sort-imports@4.3.0":
-      unplugged: true
-    prettier-plugin-sort-re-exports@0.0.1:
-      unplugged: true
     vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-  checksum: 10c0/d91b1585acbc7768adbf8767b6c554c4112658fda9ccd5d244db5a853e9ee336dd1269422bc21ff63ec798d39c343b4dde5968c2a05c153163c5b91c2de5abcd
+  checksum: 10c0/5b0cad13f54e010d84fabd74dbc016a3db09cd9d3992bd97bc06fe54568af439333a61692e68494751c71fd2f453f882711cceb9c61239658a231f013882452a
   languageName: node
   linkType: hard
 
